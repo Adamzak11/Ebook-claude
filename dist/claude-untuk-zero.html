@@ -239,6 +239,16 @@ mark.fill{background:#F6E0D5;color:var(--ink);border-radius:6px;padding:0 4px;-w
 .L-d .promptbox{padding:3.6cqh 4cqh;gap:2.4cqh}
 .L-d .copy{min-height:max(46px,7.6cqh);font-size:max(17px,2.8cqh);padding:0 3.6cqh}
 
+/* Pilihan cara daftar */
+.choices{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--paper);border:1px solid var(--g1);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow)}
+.opt.best{border:2px solid var(--green)}
+.opt-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.opt-l{font-weight:700;font-size:var(--fs)}
+.opt-tag{display:inline-flex;align-items:center;gap:4px;background:#E7ECDF;color:var(--green-ink);font-weight:700;font-size:var(--fs-s);padding:3px 10px;border-radius:99px}
+.opt p{margin:4px 0 0;font-size:var(--fs-m);line-height:1.4}
+.L-d .choices{gap:2.2cqh}
+.L-d .opt{padding:2.6cqh 3.4cqh}
 /* Formula */
 .formula{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--paper);border-radius:var(--r);padding:12px 14px;border:1px solid var(--g1);border-top:6px solid var(--c);box-shadow:var(--shadow)}
@@ -428,31 +438,52 @@ const SLIDES = [
     analogy:"Macam satu kedai yang ada pintu depan dan pintu tepi. Masuk ikut mana pun, kedainya tetap sama." },
   { type:"list", style:"info", title:"Sebelum daftar, sediakan", items:[
     "Telefon atau komputer dengan internet",
-    "Alamat emel atau akaun Google",
+    "Akaun Gmail, atau alamat emel lain",
+    "Nombor telefon bimbit yang boleh terima SMS",
     "Umur 18 tahun ke atas (syarat Claude)" ] },
+  { type:"choice", title:"Pilih cara daftar yang mana?", text:"Anda akan nampak beberapa butang. Pilih satu sahaja.", options:[
+    { label:"Continue with Google", note:"Ada Gmail? Pilih ini. Paling cepat dan mudah.", best:true },
+    { label:"Continue with email", note:"Tiada Gmail? Pilih ini. Claude hantar pautan ke emel anda." },
+    { label:"Continue with Apple", note:"iPhone dan web sahaja. Tiada di Android, jadi elakkan." } ] },
+  { type:"warn", title:"Ingat cara anda daftar",
+    text:"Setiap kali log masuk, tekan butang yang **sama** seperti hari pertama. Tukar cara boleh buka akaun baharu yang kosong.",
+    analogy:"Macam kunci rumah. Guna kunci yang sama, baru masuk rumah sendiri." },
   { type:"steps", title:"Daftar di komputer (web)", steps:[
     "Buka pelayar internet, taip **claude.ai**",
-    "Pilih cara daftar: akaun Google atau emel",
-    "Guna emel? Buka peti emel, ikut pautan atau kod yang dihantar",
-    "Isi nama, baca syarat, dan setuju",
+    "Tekan **Continue with Google**, kemudian pilih akaun Gmail anda",
+    "Masukkan nombor telefon. Taip kod 6 digit yang dihantar melalui SMS",
+    "Ikut arahan seterusnya di skrin",
     "Siap! Skrin chat akan terbuka" ] },
+  { type:"steps", title:"Guna emel? Ikut ini", steps:[
+    "Taip alamat emel, tekan **Continue with email**",
+    "Buka peti emel. Cari emel \"Secure link to log in to Claude.ai\"",
+    "Tekan pautan dalam emel itu di peranti yang sama",
+    "Sambung dengan pengesahan nombor telefon" ] },
   { type:"steps", title:"Daftar di telefon (app)", steps:[
     "Buka App Store (iPhone) atau Google Play (Android)",
-    "Cari **Claude**",
-    "Pastikan pembangunnya **Anthropic**, kemudian pasang",
-    "Buka app, kemudian daftar atau log masuk",
-    "Ikut arahan di skrin sehingga siap" ] },
+    "Cari **Claude**. Pastikan pembangunnya **Anthropic**, kemudian pasang",
+    "Buka app. Tekan **Continue with Google** (atau emel)",
+    "Sahkan nombor telefon dengan kod SMS",
+    "Siap! Sudah daftar di web? Log masuk sahaja dengan cara yang sama" ] },
+  { type:"list", style:"warn", title:"Pengesahan nombor telefon", text:"Langkah ini wajib untuk akaun baharu. Tidak boleh dilangkau.", items:[
+    "Guna nombor telefon bimbit yang boleh terima SMS",
+    "Talian rumah dan nombor dari app tidak diterima",
+    "Nombor tidak boleh ditukar kemudian. Guna nombor tetap anda" ] },
+  { type:"explain", title:"Tiada kata laluan",
+    text:"Claude tidak guna kata laluan. Jika daftar dengan emel, setiap kali log masuk anda dapat pautan baharu. Dibuka di peranti lain? Anda dapat kod. Taip kod itu di peranti asal.",
+    analogy:"Macam kod OTP bank: baharu setiap kali, dihantar kepada anda sahaja." },
   { type:"warn", title:"Pastikan app yang betul", text:"Ada app tiruan yang guna nama hampir sama.", items:[
     "Semak nama pembangun: **Anthropic**",
     "Muat turun dari kedai app rasmi sahaja",
     "Jangan klik pautan pelik di WhatsApp atau iklan" ] },
   { type:"explain", title:"Satu akaun, semua tempat",
-    text:"Log masuk dengan akaun yang sama di telefon dan komputer. Chat lama anda akan muncul di kedua-duanya.",
+    text:"Log masuk dengan cara yang sama di telefon dan komputer. Chat lama anda akan muncul di kedua-duanya.",
     analogy:"Macam buku nota yang ikut ke mana anda pergi. Tulis di rumah, sambung baca di pejabat." },
   { type:"summary", items:[
-    "Guna Claude di web (claude.ai) atau app telefon.",
-    "Semak pembangun app: Anthropic.",
-    "Satu akaun, chat sama di semua peranti." ] },
+    "Ada Gmail? Pilih Continue with Google.",
+    "Sahkan nombor telefon dengan kod SMS.",
+    "Log masuk dengan cara yang sama setiap kali.",
+    "Semak pembangun app: Anthropic." ] },
 
   /* ---------------- BAB 3 ---------------- */
   { type:"chapter", ch:3, short:"Kenal skrin Claude", title:"Kenal skrin Claude", lead:"Jalan-jalan dulu sebelum tekan apa-apa. Jangan risau, melihat-lihat tidak merosakkan apa-apa." },
@@ -942,6 +973,8 @@ function renderSlide(s, mode){
       return two("t-try", kicker(s, "Cuba sendiri", "try") + T + B, side);
     }
     case "prompt": return two("t-prompt", kicker(s, s.cat) + T + B, promptHTML(s.prompt, s.parts));
+    case "choice": return two("t-choice", kicker(s, "Pilihan") + T + B,
+        `<div class="choices">${s.options.map(o=>`<div class="opt${o.best?" best":""}"><div class="opt-h"><span class="opt-l">${esc(o.label)}</span>${o.best?`<span class="opt-tag">${ICON.check.replace("<svg","<svg width='16' height='16'")}Disyorkan</span>`:""}</div><p>${md(o.note)}</p></div>`).join("")}</div>`);
     case "formula": return two("t-formula", kicker(s, "Formula") + T + B,
         `<div class="formula">${Object.keys(PART_WORDS).map(k=>`<div class="tile" style="--c:${PART_COLORS[k]}"><div class="L">${k}</div><div class="w">${PART_WORDS[k][0]}</div><div class="q">${PART_WORDS[k][1]}</div></div>`).join("")}</div>`);
     case "compare": return `<section class="slide t-compare"><div class="s-text">${kicker(s,"Sebelum & selepas")}${T}</div>

@@ -83,7 +83,7 @@ PHONE_VP=360x700 node tools/check.cjs  # uji telefon kecil
 
 Semakan: tiada limpahan/teks terpotong/blok bertindih, fon telefon ≥18px untuk kandungan,
 kontras WCAG (4.5:1, atau 3:1 untuk teks besar), butang telefon ≥44px, nisbah gambar tidak berubah,
-butang SALIN (papan klip), leret/ketik tepi/anak panah/Kandungan, animasi, zum, PDF (128 halaman),
+butang SALIN (papan klip), leret/ketik tepi/anak panah/Kandungan, animasi, zum, PDF (133 halaman),
 dan ralat console. Nota: selagi screenshot tiada, console akan menunjukkan 404 untuk fail yang tiada.
 
 ## Senarai [SEMAK]
@@ -92,7 +92,7 @@ Screenshot telefon diambil dari Google Drive (folder "Ss ebook claude") dan pena
 diletak ikut gambar sebenar. Perkara yang masih belum dapat disahkan:
 
 1. **[SEMAK] Logo:** tiada logo dalam folder. Letak `assets/logo.png` dan isi `logo:"assets/logo.png"` dalam `PATHS`.
-2. **[SEMAK] Cara daftar (Bab 2):** "akaun Google atau emel", pautan/kod pengesahan emel. App iPhone mungkin ada pilihan lain.
+2. **Cara daftar (Bab 2):** disemak dengan [Log in to your Claude account](https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account) dan [Verify your phone number](https://support.claude.com/en/articles/8287232-verify-your-phone-number). **[SEMAK]** Skrin selepas pengesahan telefon (nama, terma) tidak diterangkan di sana, jadi ditulis umum "Ikut arahan seterusnya di skrin".
 3. **[SEMAK] Umur minimum 18 tahun** (Bab 2). Semak syarat terkini di support.claude.com.
 4. **[SEMAK] Chat diselaraskan** antara telefon dan web (Bab 2, "Satu akaun, semua tempat").
 5. **[SEMAK] Jenis fail yang boleh dilampir** (Bab 7): gambar, PDF, fail Word atau teks.

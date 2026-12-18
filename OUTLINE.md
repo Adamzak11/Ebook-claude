@@ -29,11 +29,17 @@ Format: setiap baris = satu slide. `[jenis]` ialah jenis slide. Teks penuh ada d
 ## Bab 2: Cara daftar dan mula
 11. [pembuka bab] Buka pintu pertama.
 12. [penerangan] **Dua pintu masuk**: laman web atau app telefon. Akaun sama. Analogi: kedai sama, masuk ikut pintu depan atau tepi.
-13. [langkah] **Daftar di web**: claude.ai, pilih cara daftar, sahkan emel, isi nama.
-14. [langkah] **Daftar di telefon**: App Store atau Google Play, cari "Claude", pembangun Anthropic, pasang, log masuk.
+13. [senarai] **Sebelum daftar, sediakan**: internet, Gmail atau emel lain, nombor telefon bimbit yang boleh terima SMS, umur 18+.
+13a. [pilihan] **Pilih cara daftar yang mana?** Continue with Google (disyorkan jika ada Gmail), Continue with email (jika tiada Gmail), Continue with Apple (iPhone dan web sahaja, tiada di Android: elakkan).
+13b. [amaran] **Ingat cara anda daftar**: log masuk dengan butang yang sama setiap kali. Analogi: kunci rumah.
+14. [langkah] **Daftar di komputer (web)**: claude.ai, Continue with Google, nombor telefon dan kod SMS 6 digit, ikut arahan, siap.
+14a. [langkah] **Guna emel? Ikut ini**: Continue with email, buka emel "Secure link to log in to Claude.ai", tekan pautan di peranti sama, sahkan nombor telefon.
+14b. [langkah] **Daftar di telefon (app)**: App Store atau Google Play, cari "Claude", pembangun Anthropic, Continue with Google, kod SMS.
+14c. [senarai amaran] **Pengesahan nombor telefon**: wajib, tidak boleh dilangkau; telefon bimbit yang terima SMS; bukan talian rumah atau nombor app; tidak boleh ditukar kemudian.
+14d. [penerangan] **Tiada kata laluan**: pautan baharu setiap kali log masuk dengan emel; kod jika dibuka di peranti lain. Analogi: kod OTP bank.
 15. [amaran] **Pastikan app yang betul**: Semak nama pembangun "Anthropic". Jangan muat turun dari pautan pelik.
 16. [penerangan] **Satu akaun, semua tempat**: Chat di telefon boleh sambung di komputer. Analogi: buku nota yang ikut anda.
-17. [ringkasan] Bab 2.
+17. [ringkasan] Bab 2: Ada Gmail? Pilih Continue with Google. Sahkan nombor telefon. Log masuk cara yang sama. Semak pembangun Anthropic.
 
 ## Bab 3: Kenal skrin Claude
 18. [pembuka bab] Jalan-jalan dulu sebelum tekan apa-apa.

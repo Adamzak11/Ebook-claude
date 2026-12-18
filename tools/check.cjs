@@ -26,7 +26,7 @@ function serve(){
 
 // Audit dijalankan di dalam pelayar untuk slide semasa
 function audit(mode){
-  const ALLOW_SMALL = [".kicker",".credit",".pageno",".chap-label",".ph",".day small",".lab",".builder label",".seg sup","#laras",".tn",".toc"];
+  const ALLOW_SMALL = [".kicker",".credit",".pageno",".chap-label",".ph",".day small",".lab",".builder label",".opt-tag",".seg sup","#laras",".tn",".toc"];
   const issues = [];
   const page = document.querySelector("#card .page");
   const pr = page.getBoundingClientRect();
