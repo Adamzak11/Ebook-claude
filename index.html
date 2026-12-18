@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F5">
+<meta name="description" content="E-book interaktif dalam Bahasa Melayu untuk orang yang belum pernah guna Claude.">
+<title>Claude Untuk Zero: Panduan Pertama Kali Guna Claude</title>
+<style>
+/* =========================================================
+   FON (fail tempatan, berfungsi offline). Fallback sistem jika tiada.
+   ========================================================= */
+@font-face{font-family:"Lora";src:url("assets/fonts/lora-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/fonts/inter-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+/* Saiz didaftar supaya nilai cqh dikira pada .page, bukan pada anak. */
+@property --fs   {syntax:"<length>";inherits:true;initial-value:19px}
+@property --fs-m {syntax:"<length>";inherits:true;initial-value:18px}
+@property --fs-s {syntax:"<length>";inherits:true;initial-value:16px}
+@property --fs-t {syntax:"<length>";inherits:true;initial-value:28px}
+@property --fs-xl{syntax:"<length>";inherits:true;initial-value:46px}
+@property --gap  {syntax:"<length>";inherits:true;initial-value:16px}
+@property --pad  {syntax:"<length>";inherits:true;initial-value:22px}
+
+:root{
+  --cream:#FAF9F5; --ink:#141413; --accent:#D97757; --accent-big:#C15F3C; --accent-ink:#A9492D;
+  --g1:#E8E6DC; --g2:#B0AEA5; --muted:#5C5B56; --blue:#6A9BCC; --green:#788C5D; --green-ink:#4A5D33;
+  --paper:#FFFFFF; --tint:#F7EAE3; --desk:#F0EEE6;
+  --serif:"Lora","Source Serif 4","Source Serif Pro",Georgia,Cambria,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:18px;
+  --shadow:0 1px 2px rgba(20,20,19,.05),0 6px 20px rgba(20,20,19,.07);
+  --shadow-lg:0 2px 6px rgba(20,20,19,.08),0 18px 40px rgba(20,20,19,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg{display:block}
+
+/* =========================================================
+   KERANGKA APP
+   ========================================================= */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
+.topbar,.botbar{position:relative;z-index:5}
+.topbar{display:flex;align-items:center;gap:6px;padding:4px 8px;padding-top:calc(4px + env(safe-area-inset-top));flex:0 0 auto}
+.ib{min-width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 10px;color:var(--ink);font-size:16px;font-weight:600}
+.ib:hover{background:var(--g1)}
+.ib .lbl{display:none}
+.tb-title{display:none}
+.tb-prog{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.tb-bar{flex:1;height:6px;background:var(--g1);border-radius:99px;overflow:hidden}
+.tb-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.pageno{font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stage{flex:1 1 auto;position:relative;min-height:0;touch-action:manipulation}
+.book{position:absolute;inset:0}
+.card{position:absolute;inset:0;perspective:1400px;container-type:size}
+.botbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.nb{min-width:52px;height:52px;border-radius:99px;border:1px solid var(--g2);background:var(--paper);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 14px;font-size:17px;font-weight:600;box-shadow:var(--shadow)}
+.nb:disabled{opacity:.35;cursor:default}
+.nb .lbl{display:none}
+.chap-label{flex:1;text-align:center;font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Desktop chrome */
+.L-d{background:var(--desk)}
+.L-d .topbar{padding:10px 20px;gap:12px}
+.L-d .ib .lbl{display:inline}
+.L-d .tb-title{display:block;font-family:var(--serif);font-weight:600;font-size:18px;white-space:nowrap}
+.L-d .tb-prog{max-width:520px;margin:0 auto}
+.L-d .stage{display:flex;align-items:center;justify-content:center;padding:8px 24px}
+.L-d .book{position:relative;inset:auto;width:min(calc(100vw - 64px),calc((100dvh - 168px) * 16 / 9));aspect-ratio:16/9}
+.L-d .book::before,.L-d .book::after{content:"";position:absolute;inset:0;border-radius:22px;background:#FDFCF9;border:1px solid var(--g1);box-shadow:var(--shadow)}
+.L-d .book::before{transform:translate(10px,10px)}
+.L-d .book::after{transform:translate(5px,5px)}
+.L-d .card{z-index:1;perspective:3200px}
+.L-d .botbar{justify-content:center;gap:20px;padding:8px 20px 14px}
+.L-d .nb .lbl{display:inline}
+.L-d .chap-label{flex:0 1 420px}
+
+/* =========================================================
+   HALAMAN (satu slide)
+   ========================================================= */
+.page{position:absolute;inset:0;background:var(--cream);overflow:hidden;padding:var(--pad);transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  --fs:19px;--fs-m:18px;--fs-s:16px;--fs-t:28px;--fs-xl:46px;--gap:16px;--pad:20px}
+.page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(90deg,rgba(20,20,19,.07),transparent);pointer-events:none}
+.page.turning::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,19,.0),rgba(20,20,19,.35));animation:shade .62s ease forwards;pointer-events:none}
+@keyframes shade{from{opacity:0}to{opacity:1}}
+.L-d .page{border-radius:20px;box-shadow:var(--shadow-lg);
+  --fs:3.75cqh;--fs-m:3.4cqh;--fs-s:2.8cqh;--fs-t:7cqh;--fs-xl:12.5cqh;--gap:3cqh;--pad:6.5cqh}
+.L-d .page{padding:var(--pad) calc(var(--pad) * 1.25)}
+.L-d .page::before{width:28px}
+
+.slide{height:100%;display:flex;flex-direction:column;gap:var(--gap);min-height:0;position:relative}
+.s-text{display:flex;flex-direction:column;gap:calc(var(--gap) * .6);min-width:0}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);line-height:1.3}
+.kicker .tag{padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--accent-ink)}
+.kicker .tag.try{background:#E7ECDF;color:var(--green-ink)}
+.s-title{font-family:var(--serif);font-weight:600;font-size:var(--fs-t);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.s-body{font-size:var(--fs);line-height:1.5;margin:0;text-wrap:pretty}
+.s-body strong,.items strong,.steps strong{font-weight:700}
+.s-side{display:flex;flex-direction:column;gap:var(--gap);min-width:0;min-height:0}
+.L-p .slide.has-side,.L-p .t-compare,.L-p .t-explain{justify-content:center;padding-bottom:4%}
+.L-d .slide.has-side{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:calc(var(--gap) * 2.2);align-items:center}
+.L-d .slide.has-side > .s-text{align-self:center}
+
+/* Kad analogi */
+.analogy{background:var(--paper);border:1px solid var(--g1);border-radius:var(--r);padding:14px 16px 16px;box-shadow:var(--shadow);position:relative}
+.analogy::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.analogy .lab{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:6px}
+.analogy p{margin:0;font-family:var(--serif);font-size:var(--fs);line-height:1.45}
+.L-d .analogy{padding:3.4cqh 3.6cqh}
+.L-d .analogy::before{top:3cqh;bottom:3cqh;width:5px}
+
+.note{background:var(--ink);color:var(--cream);border-radius:var(--r);padding:12px 16px;font-size:var(--fs);line-height:1.45;margin:0}
+.note strong{color:#fff}
+
+/* Senarai */
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--gap) * .55)}
+.items li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-size:var(--fs);line-height:1.45}
+.items .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.items.good .dot{background:#E7ECDF;color:var(--green-ink)}
+.items.warn .dot{background:var(--tint);color:var(--accent-ink)}
+.items.info .dot{background:var(--g1);color:var(--ink)}
+.items .dot svg{width:16px;height:16px}
+.L-d .items .dot{width:4.6cqh;height:4.6cqh;margin-top:.2cqh}
+.L-d .items .dot svg{width:2.6cqh;height:2.6cqh}
+.card-box{background:var(--paper);border:1px solid var(--g1);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.L-d .card-box{padding:3.6cqh 4cqh}
+.warnbox{background:var(--tint);border:1px solid #EFCFC1}
+
+/* Langkah */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--gap) * .6)}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-size:var(--fs);line-height:1.45}
+.num{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:19px;display:grid;place-items:center;flex:none;line-height:1;margin-top:-2px}
+.L-d .num{width:max(34px,5.6cqh);height:max(34px,5.6cqh);font-size:max(19px,3.1cqh)}
+
+/* Bab */
+.t-chapter{justify-content:center;gap:calc(var(--gap) * 1.2)}
+.t-chapter .ch-num{display:flex;flex-direction:column;line-height:1}
+.ch-lab{font-size:var(--fs-m);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.ch-n{font-family:var(--serif);font-weight:600;font-size:110px;color:var(--accent-big);letter-spacing:-.03em;line-height:1}
+.t-chapter .s-title{font-size:calc(var(--fs-t) * 1.25)}
+.ch-rule{width:64px;height:4px;border-radius:4px;background:var(--accent)}
+.deco{position:absolute;inset:calc(var(--pad) * -1);overflow:hidden;pointer-events:none}
+.ch-ring{position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:34px solid var(--g1);pointer-events:none}
+.L-d .t-chapter{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7cqh;padding-left:2cqh}
+.L-d .ch-n{font-size:34cqh}
+.L-d .ch-ring{right:-14cqh;top:-18cqh;width:62cqh;height:62cqh;border-width:7cqh}
+.L-d .t-chapter .ch-text{display:flex;flex-direction:column;gap:3cqh;max-width:62cqw}
+
+/* Kulit & penutup */
+.t-cover,.t-closing{justify-content:center}
+.cv-text{display:flex;flex-direction:column;gap:calc(var(--gap) * .9);position:relative;z-index:1}
+.cv-title{font-family:var(--serif);font-weight:600;font-size:var(--fs-xl);line-height:1.02;margin:0;letter-spacing:-.02em}
+.cv-title em{font-style:normal;color:var(--accent-big)}
+.cv-sub{font-size:calc(var(--fs) * 1.05);line-height:1.45;margin:0;color:var(--ink);max-width:34ch}
+.cv-art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.cv-art svg{width:auto;height:100%;max-height:300px;max-width:100%}
+.credit{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.credit img{height:32px;width:auto;border-radius:6px}
+.btn{min-height:52px;padding:0 24px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;align-self:flex-start;box-shadow:var(--shadow)}
+.btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--g2)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.t-cover .cv-art{order:-1}
+.L-d .t-cover,.L-d .t-closing{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:6cqh}
+.L-d .t-cover .cv-art,.L-d .t-closing .cv-art{order:0;height:100%}
+.L-d .cv-art svg{max-height:78cqh}
+.L-d .credit{font-size:max(16px,2.6cqh)}
+.L-d .credit img{height:5cqh}
+.L-d .btn{min-height:max(48px,8cqh);font-size:max(17px,2.9cqh);padding:0 4cqh}
+
+/* Kandungan */
+.toc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 auto;min-height:0;align-content:start}
+.toc button{width:100%;min-height:54px;height:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--g1);background:var(--paper);border-radius:14px;padding:6px 10px;cursor:pointer;font-size:17px;line-height:1.2;font-weight:600}
+.toc button:hover{border-color:var(--accent)}
+.toc .tn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--accent-ink);display:grid;place-items:center;font-size:16px;font-weight:700}
+@media (max-height:760px){.L-p .t-toc .kicker{display:none}.L-p .toc{gap:6px}.L-p .toc button{min-height:46px;padding:4px 8px;font-size:16px}.L-p .toc .tn{width:26px;height:26px}}
+.L-d .toc{grid-template-columns:1fr 1fr 1fr;gap:1.6cqh;align-content:center}
+.L-d .toc button{min-height:9cqh;font-size:max(16px,2.8cqh);padding:1cqh 2cqh;gap:2cqh}
+.L-d .toc .tn{width:5cqh;height:5cqh;font-size:max(15px,2.4cqh)}
+
+/* Screenshot */
+.t-shot{gap:calc(var(--gap) * .8)}
+.shot{flex:1 1 auto;min-height:120px;margin:0;container-type:size;display:flex;align-items:center;justify-content:center;cursor:zoom-in;position:relative}
+.dev{position:relative;flex:none}
+.dev.phone{background:var(--ink);padding:6px;border-radius:28px;box-shadow:var(--shadow-lg)}
+.dev .scr{position:relative;display:block}
+.dev.phone img{display:block;max-width:calc(100cqw - 12px);max-height:calc(100cqh - 12px);width:auto;height:auto;border-radius:22px;background:#fff}
+.dev.browser{background:var(--paper);border:1px solid var(--g1);border-radius:14px;padding:30px 6px 6px;box-shadow:var(--shadow-lg)}
+.dev.browser::before{content:"";position:absolute;top:11px;left:14px;width:9px;height:9px;border-radius:50%;background:var(--g2);box-shadow:15px 0 0 var(--g2),30px 0 0 var(--g2)}
+.dev.browser img{display:block;max-width:calc(100cqw - 14px);max-height:calc(100cqh - 38px);width:auto;height:auto;border-radius:8px}
+.ph{width:min(calc(100cqw - 12px),calc((100cqh - 12px) * .52));aspect-ratio:.52;border:3px dashed var(--g2);border-radius:22px;background:var(--cream);display:grid;place-items:center;text-align:center;color:var(--muted);font-size:16px;line-height:1.35;padding:14px;word-break:break-word}
+.ph b{color:var(--ink)}
+.dev.browser .ph{width:min(calc(100cqw - 14px),calc((100cqh - 38px) * 1.6));aspect-ratio:1.6;border-radius:8px}
+.mk{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:19px;line-height:1;display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 3px 10px rgba(20,20,19,.35);pointer-events:none;font-family:var(--sans)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.legend li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:var(--fs-m);line-height:1.35}
+.legend .mk{position:static;transform:none;width:28px;height:28px;font-size:19px;box-shadow:none;flex:none;margin-top:-2px}
+.t-shot .analogy{padding:10px 14px 12px}
+.t-shot .analogy p{font-size:var(--fs-m)}
+.shot-hint{display:none}
+.L-d .t-shot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:". fig" "text fig" "leg fig" "ana fig" "lnk fig" ". fig";column-gap:5cqh;row-gap:2.6cqh}
+.L-d .t-shot.wide{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.L-d .t-shot .s-text{grid-area:text}
+.L-d .t-shot .shot{grid-area:fig;min-height:0;height:100%}
+.L-d .t-shot .legend{grid-area:leg;gap:1.6cqh}
+.L-d .t-shot .analogy{grid-area:ana;padding:2.4cqh 3cqh}
+.L-d .t-shot .lnk{grid-area:lnk}
+.L-d .legend .mk{width:max(28px,4.8cqh);height:max(28px,4.8cqh);font-size:19px}
+.lnk{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:var(--fs-m);color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+
+/* Sebelum / selepas */
+.cmp{display:grid;gap:12px}
+.cmp .box{border-radius:var(--r);padding:14px 16px}
+.cmp .bad{background:var(--g1)}
+.cmp .good{background:var(--paper);border:2px solid var(--green);box-shadow:var(--shadow)}
+.cmp .lab{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.cmp .bad .lab{color:var(--accent-ink)}
+.cmp .good .lab{color:var(--green-ink)}
+.cmp .lab svg{width:18px;height:18px}
+.cmp p{margin:0;font-size:var(--fs);line-height:1.45}
+.why{font-size:var(--fs);line-height:1.45;margin:0}
+.why b{color:var(--green-ink)}
+.L-d .t-compare{justify-content:center}
+.L-d .cmp{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:3cqh;align-items:stretch}
+.L-d .cmp .box{padding:3.4cqh 3.6cqh}
+
+/* Kotak arahan + SALIN */
+.promptbox{background:var(--paper);border:1px solid var(--g1);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.ptext{font-size:var(--fs);line-height:1.5;margin:0;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+mark.fill{background:#F6E0D5;color:var(--ink);border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg{border-bottom:3px solid var(--c);padding-bottom:1px}
+.seg sup{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--c);color:var(--ct,#141413);font-size:15px;font-weight:800;margin-right:4px;vertical-align:2px;line-height:1}
+.copy{min-height:48px;padding:0 22px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:18px;letter-spacing:.06em;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;align-self:flex-start}
+.copy svg{width:20px;height:20px}
+.copy.done{background:var(--green-ink)}
+.L-d .promptbox{padding:3.6cqh 4cqh;gap:2.4cqh}
+.L-d .copy{min-height:max(46px,7.6cqh);font-size:max(17px,2.8cqh);padding:0 3.6cqh}
+
+/* Formula */
+.formula{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--paper);border-radius:var(--r);padding:12px 14px;border:1px solid var(--g1);border-top:6px solid var(--c);box-shadow:var(--shadow)}
+.tile .L{font-family:var(--serif);font-weight:700;font-size:calc(var(--fs-t) * 1.1);line-height:1;color:var(--ink)}
+.tile .w{font-weight:700;font-size:var(--fs);margin-top:4px}
+.tile .q{font-size:var(--fs-m);line-height:1.35;color:var(--ink);margin-top:2px}
+.L-d .formula{gap:2.4cqh}
+.L-d .tile{padding:3cqh 3.4cqh}
+
+/* Pembina arahan */
+.builder{display:flex;flex-direction:column;gap:8px}
+.builder .brow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+.builder .bl{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c);color:var(--ct,#141413);font-size:17px;font-weight:800}
+.builder input{width:100%;min-height:46px;border:1px solid var(--g2);border-radius:12px;padding:8px 12px;font:inherit;font-size:18px;background:var(--paper);color:var(--ink)}
+.builder input::placeholder{color:#76746D}
+.builder .out{font-size:var(--fs-m);line-height:1.4;background:var(--paper);border:1px dashed var(--g2);border-radius:12px;padding:10px 12px;min-height:46px;margin:0}
+.builder .out.empty{color:#6B6A64}
+.L-d .builder{gap:1.6cqh}
+.L-d .builder input{min-height:max(44px,6.6cqh);font-size:max(17px,2.8cqh)}
+
+/* Soalan lazim */
+.t-faq{justify-content:center}
+.faq-q{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.qmark{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--serif);font-weight:700;font-size:30px;display:grid;place-items:center;line-height:1}
+.L-d .t-faq{padding:0 8cqh}
+.L-d .qmark{width:10cqh;height:10cqh;font-size:6cqh}
+.L-d .faq-q{gap:3.4cqh}
+
+/* Glosari */
+.gloss{margin:0;display:flex;flex-direction:column;gap:12px}
+.gloss div{background:var(--paper);border:1px solid var(--g1);border-radius:14px;padding:10px 14px}
+.gloss dt{font-family:var(--serif);font-weight:700;font-size:calc(var(--fs) * 1.08);color:var(--accent-ink)}
+.gloss dd{margin:2px 0 0;font-size:var(--fs);line-height:1.4}
+.L-d .gloss{gap:2cqh}
+.L-d .gloss div{padding:2.2cqh 3cqh}
+
+/* Cabaran */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+@media (max-width:379px){.L-p .days{grid-template-columns:repeat(4,1fr);gap:8px}}
+.day{min-height:56px;min-width:44px;border-radius:14px;border:2px solid var(--g2);background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:18px;padding:0}
+.day small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.day[aria-pressed="true"]{background:var(--green-ink);border-color:var(--green-ink);color:#fff}
+.day[aria-pressed="true"] small{color:#fff}
+.daycount{font-size:var(--fs-m);font-weight:600;margin:0}
+.L-d .days{gap:1.4cqh}
+.L-d .day{min-height:max(56px,10cqh);font-size:max(18px,3cqh)}
+.L-d .day small{font-size:max(13px,2cqh)}
+
+/* =========================================================
+   LACI KANDUNGAN, ZUM, TOAST, MOD LARAS
+   ========================================================= */
+#drawer{position:fixed;inset:0;z-index:50;display:flex}
+#drawer[hidden]{display:none}
+#drawer .scrim{position:absolute;inset:0;background:rgba(20,20,19,.4)}
+#drawer .panel{position:relative;width:min(380px,88vw);height:100%;background:var(--cream);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;padding:12px;padding-top:calc(12px + env(safe-area-inset-top));overflow:auto}
+#drawer h2{font-family:var(--serif);font-size:24px;margin:6px 8px 10px;display:flex;align-items:center;justify-content:space-between}
+#drawer ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#drawer li button{width:100%;min-height:48px;text-align:left;border:0;background:transparent;border-radius:12px;padding:8px 10px;display:flex;gap:12px;align-items:center;cursor:pointer;font-size:18px}
+#drawer li button:hover{background:var(--g1)}
+#drawer li button[aria-current="true"]{background:var(--tint);font-weight:700}
+#drawer .tn{flex:none;width:30px;text-align:center;font-weight:700;color:var(--accent-ink)}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(20,20,19,.96);display:flex;flex-direction:column;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));gap:12px}
+#zoom[hidden]{display:none}
+#zoom .shot{cursor:zoom-out}
+#zoom .legend{flex:none;background:var(--cream);border-radius:16px;padding:12px 14px;max-width:640px;width:100%;margin:0 auto}
+#zoom .legend li{font-size:18px}
+#zoom .zclose{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2;background:var(--cream);border-radius:99px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;font-size:17px;opacity:0;transition:.25s;pointer-events:none;z-index:70}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#laras{position:fixed;right:12px;bottom:12px;z-index:80;width:min(360px,94vw);background:var(--paper);border:2px solid var(--accent);border-radius:14px;padding:12px;font-size:14px;box-shadow:var(--shadow-lg)}
+#laras textarea{width:100%;height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--g2);border-radius:8px;padding:6px}
+#laras .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#laras button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--g2);background:var(--cream);cursor:pointer;font-size:14px}
+.laras .mk{pointer-events:auto;cursor:grab;touch-action:none}
+.laras .shot{cursor:crosshair}
+
+#print{display:none}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* =========================================================
+   CETAK / PDF: satu slide satu halaman (susun atur desktop 16:9)
+   ========================================================= */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--cream)}
+  #app,#drawer,#zoom,#toast,#laras{display:none !important}
+  #print{display:block}
+  .print-card{position:relative;width:1280px;height:720px;container-type:size;break-after:page;page-break-after:always;overflow:hidden}
+  .print-card:last-child{break-after:auto;page-break-after:auto}
+  .print-card .page{border-radius:0;box-shadow:none}
+  .copy,.btn,.lnk{display:none !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app" class="L-p">
+  <header class="topbar">
+    <button class="ib" id="bToc" aria-label="Buka Kandungan" aria-haspopup="dialog">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Kandungan</span>
+    </button>
+    <div class="tb-title">Claude Untuk Zero</div>
+    <div class="tb-prog"><div class="tb-bar" role="progressbar" aria-label="Kemajuan membaca" aria-valuemin="1"><i></i></div><span class="pageno" id="pageno">1 / 1</span></div>
+    <button class="ib" id="bPdf" aria-label="Simpan PDF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg><span class="lbl">Simpan PDF</span>
+    </button>
+    <button class="ib" id="bFs" aria-label="Skrin penuh">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Skrin penuh</span>
+    </button>
+  </header>
+  <main class="stage" id="stage">
+    <div class="book"><div class="card" id="card" aria-live="polite"></div></div>
+  </main>
+  <nav class="botbar" aria-label="Navigasi halaman">
+    <button class="nb" id="bPrev" aria-label="Halaman sebelum"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Sebelum</span></button>
+    <span class="chap-label" id="chapLabel"></span>
+    <button class="nb" id="bNext" aria-label="Halaman seterusnya"><span class="lbl">Seterusnya</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+
+<div id="drawer" hidden role="dialog" aria-modal="true" aria-label="Kandungan">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <h2>Kandungan <button class="ib" data-close aria-label="Tutup Kandungan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+    <ol id="drawerList"></ol>
+  </div>
+</div>
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Screenshot besar"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print" class="L-d" aria-hidden="true"></div>
+
+<script>
+/* =========================================================================
+   1) KANDUNGAN SLIDE (edit teks di sini sahaja, reka bentuk tidak terjejas)
+   -------------------------------------------------------------------------
+   Jenis (type): cover, list, toc, chapter, explain, steps, shot, try,
+   compare, prompt, formula, warn, summary, faq, glossary, challenge, closing
+   - **teks** = tebal.  [teks] dalam "prompt" = tempat untuk diisi pembaca.
+   - Slide "shot": shot = nama fail screenshot, id = kunci dalam MARKERS,
+     legend = penerangan penanda 1, 2, 3 (ikut urutan koordinat).
+   ========================================================================= */
+const SLIDES = [
+  { type:"cover", title:"Claude Untuk Zero", subtitle:"Panduan pertama kali guna Claude. Dari kosong sampai yakin, satu halaman satu idea." },
+  { type:"list", style:"info", title:"Cara baca e-book ini", items:[
+    "**Telefon:** leret ke kiri, atau ketik tepi kanan skrin.",
+    "**Komputer:** tekan anak panah kanan pada papan kekunci.",
+    "Ketik butang **☰** untuk lompat ke mana-mana bab.",
+    "Ketik screenshot untuk lihat lebih besar." ] },
+  { type:"toc", title:"Kandungan" },
+
+  /* ---------------- BAB 1 ---------------- */
+  { type:"chapter", ch:1, short:"Apa itu Claude?", title:"Apa itu Claude?", lead:"Kenal dulu kawan baru anda. Apa yang Claude boleh buat, dan apa yang tak boleh." },
+  { type:"explain", title:"Apa itu AI?",
+    text:"**AI** (kecerdasan buatan) ialah program komputer yang belajar daripada sangat banyak bacaan. Ia boleh faham soalan dan menulis jawapan.",
+    analogy:"Macam pelajar yang sudah membaca beribu-ribu buku. Banyak tahu, tapi kadang-kadang tersalah ingat." },
+  { type:"explain", title:"Apa itu Claude?",
+    text:"**Claude** ialah AI buatan syarikat Anthropic. Anda taip soalan atau permintaan. Claude balas dengan tulisan.",
+    analogy:"Claude ibarat kawan pandai yang rajin membaca. Sedia membantu bila-bila masa, tak pernah penat ditanya." },
+  { type:"explain", title:"Apa itu chat?",
+    text:"**Chat** bermaksud bersembang dengan menaip. Anda tulis satu mesej, Claude balas. Kemudian anda boleh tanya lagi.",
+    analogy:"Macam bersembang di WhatsApp dengan kawan. Bezanya, kawan ini balas dalam beberapa saat." },
+  { type:"list", style:"good", title:"Claude boleh bantu anda", items:[
+    "Tulis emel, surat dan kapsyen",
+    "Terangkan perkara susah dengan mudah",
+    "Ringkaskan bacaan yang panjang",
+    "Beri idea: nama kedai, menu, hadiah",
+    "Terjemah Melayu ke Inggeris, dan sebaliknya",
+    "Baca gambar dan fail yang anda hantar" ] },
+  { type:"warn", title:"Claude tak boleh…", text:"Guna Claude sebagai pembantu. Keputusan akhir tetap di tangan anda.", items:[
+    "Jamin jawapannya 100% betul",
+    "Bayar bil atau buat panggilan untuk anda",
+    "Ganti doktor, peguam atau cikgu sebenar",
+    "Tahu hal peribadi yang anda tak ceritakan" ] },
+  { type:"summary", items:[
+    "AI ialah program yang belajar daripada banyak bacaan.",
+    "Claude ialah AI yang boleh diajak bersembang.",
+    "Claude pandai membantu, tapi boleh tersilap." ] },
+
+  /* ---------------- BAB 2 ---------------- */
+  { type:"chapter", ch:2, short:"Daftar & mula", title:"Cara daftar dan mula", lead:"Buka pintu pertama. Daftar sekali sahaja, kemudian guna di mana-mana." },
+  { type:"explain", title:"Dua pintu masuk",
+    text:"Anda boleh guna Claude melalui **laman web** di komputer, atau **app** di telefon. Satu akaun untuk kedua-duanya.",
+    analogy:"Macam satu kedai yang ada pintu depan dan pintu tepi. Masuk ikut mana pun, kedainya tetap sama." },
+  { type:"list", style:"info", title:"Sebelum daftar, sediakan", items:[
+    "Telefon atau komputer dengan internet",
+    "Alamat emel atau akaun Google",
+    "Umur 18 tahun ke atas (syarat Claude)" ] },
+  { type:"steps", title:"Daftar di komputer (web)", steps:[
+    "Buka pelayar internet, taip **claude.ai**",
+    "Pilih cara daftar: akaun Google atau emel",
+    "Guna emel? Buka peti emel, ikut pautan atau kod yang dihantar",
+    "Isi nama, baca syarat, dan setuju",
+    "Siap! Skrin chat akan terbuka" ] },
+  { type:"steps", title:"Daftar di telefon (app)", steps:[
+    "Buka App Store (iPhone) atau Google Play (Android)",
+    "Cari **Claude**",
+    "Pastikan pembangunnya **Anthropic**, kemudian pasang",
+    "Buka app, kemudian daftar atau log masuk",
+    "Ikut arahan di skrin sehingga siap" ] },
+  { type:"warn", title:"Pastikan app yang betul", text:"Ada app tiruan yang guna nama hampir sama.", items:[
+    "Semak nama pembangun: **Anthropic**",
+    "Muat turun dari kedai app rasmi sahaja",
+    "Jangan klik pautan pelik di WhatsApp atau iklan" ] },
+  { type:"explain", title:"Satu akaun, semua tempat",
+    text:"Log masuk dengan akaun yang sama di telefon dan komputer. Chat lama anda akan muncul di kedua-duanya.",
+    analogy:"Macam buku nota yang ikut ke mana anda pergi. Tulis di rumah, sambung baca di pejabat." },
+  { type:"summary", items:[
+    "Guna Claude di web (claude.ai) atau app telefon.",
+    "Semak pembangun app: Anthropic.",
+    "Satu akaun, chat sama di semua peranti." ] },
+
+  /* ---------------- BAB 3 ---------------- */
+  { type:"chapter", ch:3, short:"Kenal skrin Claude", title:"Kenal skrin Claude", lead:"Jalan-jalan dulu sebelum tekan apa-apa. Jangan risau, melihat-lihat tidak merosakkan apa-apa." },
+  { type:"shot", id:"b3-chat", shot:"03-skrin-chat.png", title:"Skrin chat kosong",
+    text:"Inilah rumah Claude. Setiap kali buka chat baharu, anda nampak skrin ini.",
+    legend:["Butang menu: buka bar sisi", "Ruang tengah: jawapan muncul di sini", "Kotak taip: tulis soalan di sini"] },
+  { type:"shot", id:"b3-sisi", shot:"04-bar-sisi.png", title:"Bar sisi",
+    text:"Ketik butang menu untuk buka bar sisi. Semua chat lama anda tersimpan di sini.",
+    legend:["Mula chat baharu", "Pintasan ke halaman lain", "Senarai chat lama (tajuk dikaburkan)"] },
+  { type:"shot", id:"b3-taip", shot:"05-kotak-taip.png", title:"Kotak taip",
+    text:"Di sini anda menulis arahan. Ia belum dihantar selagi anda tidak tekan butang hantar.",
+    legend:["Kotak taip: tulis apa sahaja", "Butang +: lampir gambar atau fail", "Butang hantar: tekan bila siap"] },
+  { type:"shot", id:"b3-model", shot:"07-pilih-model.png", title:"Pilihan model",
+    text:"Model ialah \"otak\" Claude. Ada beberapa pilihan, seperti dalam gambar. Pemula boleh biarkan pilihan asal.",
+    legend:["Senarai model", "Effort: berapa lama Claude berfikir", "More models: pilihan lain"] },
+  { type:"try", title:"Jalan-jalan di skrin", text:"Buka app Claude dan cuba ini. Tiada apa yang akan rosak.", steps:[
+    "Ketik butang menu, lihat, kemudian tutup",
+    "Ketik butang +, lihat pilihan, kemudian tutup",
+    "Ketik kotak taip. Papan kekunci akan muncul" ] },
+  { type:"summary", items:[
+    "Bar sisi simpan chat lama.",
+    "Kotak taip tempat menulis arahan.",
+    "Butang + untuk lampir fail.",
+    "Pilihan model boleh dibiarkan dulu." ] },
+
+  /* ---------------- BAB 4 ---------------- */
+  { type:"chapter", ch:4, short:"Perbualan pertama", title:"Perbualan pertama anda", lead:"Masa untuk kata \"hai\". Ikut langkah demi langkah." },
+  { type:"steps", title:"5 langkah mudah", steps:[
+    "Buka chat baharu",
+    "Taip soalan dalam kotak taip",
+    "Tekan butang hantar",
+    "Tunggu dan baca jawapan",
+    "Balas jika mahu tanya lagi" ] },
+  { type:"shot", id:"b4-taip", shot:"05-kotak-taip.png", title:"Langkah 1 hingga 3: taip dan hantar",
+    text:"Tulis seperti bercakap dengan orang. Tak perlu ayat yang sempurna.",
+    legend:["Tulis soalan anda di sini", "Tekan untuk hantar"] },
+  { type:"shot", id:"b4-jawab", shot:"08-jawapan-claude.png", title:"Langkah 4: baca jawapan",
+    text:"Soalan anda di atas. Jawapan Claude muncul di bawahnya. Baca perlahan-lahan.",
+    legend:["Soalan anda", "Jawapan Claude", "Kotak taip: balas di sini"] },
+  { type:"try", title:"Soalan pertama anda", text:"Salin arahan ini, tampal dalam kotak taip, kemudian hantar.",
+    prompt:"Hai Claude! Ini kali pertama saya guna AI. Terangkan dalam 3 ayat mudah apa yang awak boleh bantu saya setiap hari." },
+  { type:"explain", title:"Tak perlu bahasa skema",
+    text:"Guna bahasa harian. Bahasa Melayu, Inggeris, atau campur pun Claude faham. Salah ejaan sikit pun tak apa.",
+    analogy:"Macam bercakap dengan kawan rapat. Tak perlu ayat seperti surat rasmi." },
+  { type:"summary", items:[
+    "Chat baharu, taip, hantar, baca, balas.",
+    "Tulis macam bercakap biasa.",
+    "Boleh terus tanya lagi dalam chat yang sama." ] },
+
+  /* ---------------- BAB 5 ---------------- */
+  { type:"chapter", ch:5, short:"Formula arahan bagus", title:"Cara menulis arahan yang bagus", lead:"Rahsia jawapan yang tepat ialah arahan yang jelas." },
+  { type:"explain", title:"Apa itu prompt?",
+    text:"**Prompt** ialah arahan yang anda taip kepada Claude. Dalam buku ini, kita panggil \"arahan\".",
+    analogy:"Macam pesan makanan di kedai mamak. \"Roti satu\" boleh dapat apa sahaja. \"Roti telur bawang, garing, kuah dal asing\" dapat tepat." },
+  { type:"formula", title:"Formula 4 bahagian", text:"Ingat empat huruf ini: **S + T + K + F**. Makin lengkap, makin tepat jawapan." },
+  { type:"explain", part:"S", title:"S: Siapa",
+    text:"Beritahu Claude dia perlu jadi siapa. Contoh: \"Jadi cikgu Matematik darjah 5\" atau \"Jadi penulis iklan\".",
+    analogy:"Paip bocor, panggil tukang paip. Kereta rosak, pergi bengkel. Pilih \"tukang\" yang betul." },
+  { type:"explain", part:"T", title:"T: Tugas",
+    text:"Sebut kerja yang perlu dibuat dengan kata kerja yang jelas: tulis, ringkaskan, terangkan, senaraikan, terjemah.",
+    analogy:"Macam pesan pada adik: \"Tolong beli gula satu kilo\", bukan sekadar \"Pergi kedai\"." },
+  { type:"explain", part:"K", title:"K: Konteks",
+    text:"Ceritakan latar belakang: untuk siapa, kenapa, dan keadaan anda. Makin banyak maklumat berguna, makin sesuai jawapan.",
+    analogy:"Macam beri ukuran badan kepada tukang jahit. Tanpa ukuran, baju mungkin tak muat." },
+  { type:"explain", part:"F", title:"F: Format",
+    text:"Beritahu bentuk jawapan: senarai, jadual, 3 ayat, atau mesej WhatsApp pendek. Boleh juga sebut panjang dan nada.",
+    analogy:"Macam pesan nasi lemak: bungkus atau makan sini, sambal lebih atau kurang." },
+  { type:"prompt", cat:"Contoh lengkap", title:"Semua 4 bahagian bersama",
+    parts:[["S","Jadi perancang majlis yang berpengalaman."],["T","Cadangkan menu kenduri doa selamat"],["K","untuk 50 tetamu, bajet sederhana, ramai warga emas."],["F","Beri dalam bentuk senarai: lauk, sayur, pencuci mulut."]] },
+  { type:"try", builder:true, title:"Bina arahan anda", text:"Isi empat kotak. Arahan lengkap akan tersusun di bawah." },
+  { type:"summary", items:[
+    "Prompt ialah arahan yang anda taip.",
+    "Formula: Siapa + Tugas + Konteks + Format.",
+    "Arahan jelas, jawapan tepat." ] },
+
+  /* ---------------- BAB 6 ---------------- */
+  { type:"chapter", ch:6, short:"Teruk lawan bagus", title:"Arahan teruk lawan arahan bagus", lead:"Lima contoh sebelum dan selepas. Lihat bezanya." },
+  { type:"compare", title:"Emel minta cuti", bad:"Tulis emel cuti.",
+    good:"Jadi pembantu pejabat. Tulis emel kepada bos saya, Encik Rahman, minta cuti 12 hingga 13 Jun untuk urusan keluarga. Nada sopan, bawah 80 perkataan.",
+    why:"Ada siapa, tarikh, sebab, nada dan panjang." },
+  { type:"compare", title:"Bantu anak belajar", bad:"Terangkan fotosintesis.",
+    good:"Jadi cikgu Sains yang sabar. Terangkan fotosintesis kepada anak saya, darjah 5, guna contoh pokok di halaman rumah. Maksimum 5 ayat, kemudian 2 soalan kuiz.",
+    why:"Claude tahu tahap anak dan bentuk jawapan." },
+  { type:"compare", title:"Kapsyen jualan", bad:"Buat caption.",
+    good:"Jadi penulis iklan. Tulis 3 kapsyen Facebook untuk kek batik buatan sendiri. Sasaran: ibu bekerja. Nada mesra, ada emoji, setiap satu bawah 30 patah perkataan.",
+    why:"Produk, pelanggan, nada dan bilangan jelas." },
+  { type:"compare", title:"Menu makan malam", bad:"Nak masak apa?",
+    good:"Jadi tukang masak rumah. Saya ada ayam, kentang, bawang dan telur. Cadangkan 3 menu untuk 4 orang, siap dalam 30 minit, tak pedas. Beri langkah ringkas.",
+    why:"Bahan, masa dan selera keluarga diberitahu." },
+  { type:"compare", title:"Rancang percutian", bad:"Tempat best kat Melaka?",
+    good:"Jadi pemandu pelancong. Rancang lawatan sehari di Melaka untuk keluarga dengan 2 anak kecil dan nenek yang tak larat berjalan jauh. Beri jadual ikut jam.",
+    why:"Siapa yang ikut dan keperluan mereka jelas." },
+  { type:"explain", title:"Apa yang sama?",
+    text:"Setiap arahan bagus ada **Siapa**, **Tugas**, **Konteks** dan **Format**. Lebih panjang sedikit, tetapi jimat masa.",
+    analogy:"Satu minit menerangkan lebih baik daripada sepuluh minit membetulkan." },
+  { type:"summary", items:[
+    "Arahan pendek, jawapan umum.",
+    "Tambah butiran: siapa, untuk siapa, berapa panjang.",
+    "Guna S + T + K + F setiap kali." ] },
+
+  /* ---------------- BAB 7 ---------------- */
+  { type:"chapter", ch:7, short:"Lampir gambar & fail", title:"Lampir gambar dan fail", lead:"Tunjuk, bukan hanya cerita. Claude boleh baca gambar dan dokumen anda." },
+  { type:"explain", title:"Apa itu lampir?",
+    text:"**Lampir** (atau upload) bermaksud menghantar fail kepada Claude, seperti gambar atau PDF. Claude akan membaca isinya.",
+    analogy:"Macam tunjuk gambar baju kepada tukang jahit, bukan sekadar bercerita. Terus faham." },
+  { type:"shot", id:"b7-menu", shot:"06-lampir-fail.png", title:"Menu butang +",
+    text:"Ketik butang + di tepi kotak taip. Menu ini akan muncul.",
+    legend:["Camera: ambil gambar baru", "Photos: pilih dari galeri", "Files: pilih dokumen atau PDF", "More: ciri tambahan (Bab 9)"] },
+  { type:"list", style:"good", title:"Apa yang boleh dilampir?", items:[
+    "**Gambar:** resit, nota papan putih, isi peti sejuk",
+    "**PDF:** surat, borang, buku panduan",
+    "**Dokumen:** fail Word atau fail teks" ] },
+  { type:"steps", title:"Cara lampir", steps:[
+    "Ketik butang +",
+    "Pilih Camera, Photos atau Files",
+    "Pilih fail, tunggu ia dimuat naik",
+    "Tulis arahan: apa Claude perlu buat dengan fail itu",
+    "Tekan hantar" ] },
+  { type:"prompt", cat:"Contoh", title:"Arahan bersama fail",
+    prompt:"Saya lampirkan surat ini. Ringkaskan dalam 5 poin mudah. Kemudian beritahu apa yang saya perlu buat, dan bila tarikh akhirnya." },
+  { type:"warn", title:"Sebelum lampir, fikir dulu", items:[
+    "Kaburkan nombor IC dan akaun bank",
+    "Jangan lampir dokumen sulit syarikat tanpa izin",
+    "Jangan lampir gambar orang lain tanpa izin mereka" ] },
+  { type:"try", title:"Gambar peti sejuk", text:"Ambil gambar isi peti sejuk anda. Lampirkan, kemudian hantar arahan ini.",
+    prompt:"Lihat gambar peti sejuk saya. Cadangkan 3 menu yang boleh dimasak hari ini dengan bahan yang ada. Senaraikan bahan yang kurang." },
+  { type:"summary", items:[
+    "Lampir bermaksud hantar fail kepada Claude.",
+    "Butang +, kemudian Camera, Photos atau Files.",
+    "Sentiasa beri arahan bersama fail.",
+    "Lindungi maklumat peribadi." ] },
+
+  /* ---------------- BAB 8 ---------------- */
+  { type:"chapter", ch:8, short:"Sambung & baiki jawapan", title:"Sambung dan baiki jawapan", lead:"Jawapan pertama bukan jawapan akhir. Minta ubah sampai kena." },
+  { type:"explain", title:"Sembang berterusan",
+    text:"Dalam chat yang sama, Claude ingat apa yang anda tulis tadi. Jadi anda cuma perlu sebut apa yang perlu diubah.",
+    analogy:"Macam tukang gunting rambut. Anda kata \"pendek sikit lagi bahagian tepi\", dia terus faham." },
+  { type:"shot", id:"b8-bawah", shot:"08-jawapan-claude.png", title:"Di bawah jawapan",
+    text:"Selepas jawapan, anda boleh terus minta perubahan. Rupa butang mungkin berbeza ikut versi app.",
+    legend:["Jawapan Claude", "Kawasan butang kecil di bawah jawapan", "Kotak taip: minta perubahan di sini"] },
+  { type:"prompt", cat:"Baiki jawapan", title:"Minta pendekkan", text:"Jawapan terlalu panjang? Taip sahaja:",
+    prompt:"Pendekkan jawapan tadi kepada 3 ayat sahaja. Guna bahasa yang lebih mudah." },
+  { type:"prompt", cat:"Baiki jawapan", title:"Tukar nada", text:"Terlalu kaku atau terlalu santai? Minta nada lain:",
+    prompt:"Tulis semula dengan nada lebih mesra dan santai, macam mesej WhatsApp kepada kawan." },
+  { type:"explain", title:"Cuba lagi",
+    text:"Tak suka jawapan? Taip \"Cuba lagi, beri versi lain\". Setiap cubaan boleh beri jawapan berbeza.",
+    analogy:"Macam minta tukang masak masak semula. Resipi sama, rasa mungkin lain sedikit." },
+  { type:"compare", title:"Komen yang jelas", bad:"Tak best. Buat lagi.",
+    good:"Bagus, tapi ayat kedua terlalu panjang dan nadanya terlalu formal. Ringkaskan dan buat lebih ceria.",
+    why:"Sebut apa yang suka, dan apa yang perlu diubah." },
+  { type:"explain", title:"Bila buka chat baharu?",
+    text:"Tukar topik? Buka chat baharu. Chat yang terlalu panjang dengan banyak topik boleh buat Claude keliru.",
+    analogy:"Macam buku latihan sekolah: satu buku untuk satu subjek." },
+  { type:"try", title:"Baiki 3 kali", text:"Lihat bagaimana jawapan berubah setiap kali.", steps:[
+    "Minta Claude tulis ucapan hari jadi untuk kawan",
+    "Minta pendekkan",
+    "Minta tukar nada jadi kelakar",
+    "Minta masukkan nama kawan anda" ] },
+  { type:"summary", items:[
+    "Claude ingat isi chat yang sama.",
+    "Minta pendekkan, tukar nada, atau cuba lagi.",
+    "Komen yang jelas, hasil lebih baik.",
+    "Topik baru, chat baru." ] },
+
+  /* ---------------- BAB 9 ---------------- */
+  { type:"chapter", ch:9, short:"Ciri berguna", title:"Ciri berguna untuk pemula", lead:"Butang tambahan yang membantu. Kenal dulu, guna bila perlu." },
+  { type:"shot", id:"b9-model", shot:"07-pilih-model.png", title:"Pilih model",
+    text:"**Model** ialah versi \"otak\" Claude. Ada yang laju, ada yang teliti. Namanya kerap berubah, jadi ikut apa yang anda nampak.",
+    legend:["Pilih satu model", "Effort: lihat halaman seterusnya", "More models: model lain"], link:true },
+  { type:"shot", id:"b9-effort", shot:"12-effort.png", title:"Effort",
+    text:"**Effort** ialah berapa lama Claude berfikir sebelum menjawab. Lebih tinggi, lebih teliti, tapi lebih lambat.",
+    analogy:"Macam masak: maggi siap 3 minit, rendang perlu berjam-jam.",
+    legend:["Low: laju, soalan mudah", "Medium: sederhana", "High hingga Max: kerja susah"] },
+  { type:"shot", id:"b9-lebih", shot:"13-lebih-model.png", title:"More models",
+    text:"Di sini ada model lama dan pilihan lain. Pemula tidak perlu tukar. Pilihan asal sudah cukup bagus.",
+    legend:["Senarai model lain, seperti dalam gambar"], link:true },
+  { type:"shot", id:"b9-more", shot:"11-menu-lagi.png", title:"Menu More",
+    text:"Dalam menu butang +, ketik More. Ada ciri tambahan seperti Research dan Memory.",
+    legend:["Research: cari maklumat mendalam", "Memory: Claude ingat tentang anda", "Pilihan lain: abaikan dulu"] },
+  { type:"explain", title:"Research",
+    text:"**Research** membuat Claude mencari dan membaca banyak sumber di internet, kemudian menulis laporan. Ia ambil masa lebih lama.",
+    analogy:"Macam minta pustakawan cari semua buku tentang satu topik, kemudian ringkaskan untuk anda." },
+  { type:"explain", title:"Memory",
+    text:"**Memory** membolehkan Claude ingat perkara tentang anda dari chat ke chat, seperti kerja atau minat. Anda boleh tutup atau padam dalam tetapan.",
+    analogy:"Macam mak cik kedai yang ingat anda suka teh kurang manis." },
+  { type:"shot", id:"b9-projects", shot:"09-projects.png", title:"Projects",
+    text:"**Projects** ialah ruang khas untuk satu urusan. Simpan fail dan arahan tetap di situ, dan semua chat dalam projek akan guna.",
+    analogy:"Macam fail plastik berlabel: \"Kedai Kek\", \"Kerja Sekolah Adik\".",
+    legend:["Senarai projek anda (nama dikaburkan)"] },
+  { type:"shot", id:"b9-artifacts", shot:"10-artifacts.png", title:"Artifacts",
+    text:"**Artifacts** ialah hasil kerja siap yang Claude buat, seperti dokumen, kuiz atau laman kecil. Semuanya disimpan di sini.",
+    analogy:"Bukan sekadar beri resipi, tapi terus beri kek dalam kotak.",
+    legend:["Senarai hasil kerja (kandungan dikaburkan)"] },
+  { type:"explain", title:"Ada lagi satu ciri (untuk nanti)",
+    text:"**Claude Code** ialah alat untuk orang yang membina perisian. Ia boleh terus membuat kerja di dalam komputer.",
+    analogy:"Claude biasa ibarat kawan yang menolong anda berfikir. Claude Code ibarat tukang yang terus membuat kerja di komputer anda.",
+    note:"**Pemula TIDAK perlu menggunakannya sekarang.**" },
+  { type:"summary", items:[
+    "Model dan Effort: biarkan pilihan asal dulu.",
+    "Research untuk kajian, Memory untuk ingatan.",
+    "Projects untuk satu urusan, Artifacts untuk hasil siap.",
+    "Claude Code: untuk nanti." ] },
+
+  /* ---------------- BAB 10 ---------------- */
+  { type:"chapter", ch:10, short:"Berhati-hati", title:"Berhati-hati", lead:"Pandai guna, selamat guna. Beberapa perkara penting untuk diingat." },
+  { type:"warn", title:"Claude boleh tersilap",
+    text:"Kadang-kadang Claude memberi jawapan yang kedengaran yakin tetapi salah. Ini dipanggil **halusinasi**.",
+    analogy:"Macam kawan yang tersalah ingat nombor telefon, tapi menyebutnya dengan yakin." },
+  { type:"steps", title:"Cara semak fakta", steps:[
+    "Tanya Claude: \"Dari mana sumber maklumat ini?\"",
+    "Semak di laman rasmi: kerajaan, bank, hospital",
+    "Tanya orang yang pakar",
+    "Lebih penting perkara itu, lebih teliti semakan" ] },
+  { type:"warn", title:"Jangan kongsi data sensitif", text:"Tak sanggup tulis di poskad? Jangan taip dalam chat.", items:[
+    "Kata laluan dan kod OTP",
+    "Nombor IC, pasport dan kad bank",
+    "Nombor akaun dan PIN bank",
+    "Maklumat peribadi orang lain" ] },
+  { type:"warn", title:"Bukan doktor, bukan peguam", items:[
+    "Claude boleh terangkan secara umum sahaja",
+    "Ubat, sakit, undang-undang, pelaburan: jumpa pakar bertauliah",
+    "Kecemasan? Terus hubungi **999**" ] },
+  { type:"explain", title:"Guna dengan jujur",
+    text:"Ikut peraturan sekolah dan tempat kerja tentang AI. Guna Claude untuk belajar dan bantu kerja, bukan untuk menipu.",
+    analogy:"Macam guna kalkulator: alat bantu, tapi anda tetap perlu faham." },
+  { type:"summary", items:[
+    "Claude boleh tersilap. Semak fakta penting.",
+    "Jangan kongsi kata laluan, IC atau data bank.",
+    "Hal kesihatan dan undang-undang: jumpa pakar.",
+    "Guna dengan jujur." ] },
+
+  /* ---------------- BAB 11 ---------------- */
+  { type:"chapter", ch:11, short:"20 arahan siap guna", title:"20 arahan siap guna", lead:"Salin, ubah sedikit, hantar. Untuk kerja, belajar, bisnes kecil dan harian." },
+  { type:"explain", title:"Cara guna arahan siap",
+    text:"Tekan **SALIN**, kemudian tampal dalam kotak taip Claude. Tukar perkataan dalam [kurungan] dengan maklumat anda, kemudian hantar.",
+    analogy:"Macam borang yang sudah separuh siap. Anda cuma isi tempat kosong." },
+  { type:"prompt", cat:"Kerja 1/5", title:"Emel profesional",
+    prompt:"Jadi pembantu pejabat. Tulis emel sopan kepada [nama penerima] tentang [perkara]. Nada profesional tetapi mesra. Maksimum 120 patah perkataan, beserta tajuk emel." },
+  { type:"prompt", cat:"Kerja 2/5", title:"Ringkas nota mesyuarat",
+    prompt:"Ini nota mesyuarat saya: [tampal nota]. Ringkaskan dalam 5 poin. Kemudian buat jadual: tugas, siapa bertanggungjawab, dan tarikh akhir." },
+  { type:"prompt", cat:"Kerja 3/5", title:"Susun tugasan minggu ini",
+    prompt:"Ini senarai kerja saya minggu ini: [senarai]. Susun ikut keutamaan, yang penting dan segera dahulu. Beri jadual harian Isnin hingga Jumaat." },
+  { type:"prompt", cat:"Kerja 4/5", title:"Surat permohonan kerja",
+    prompt:"Jadi pakar sumber manusia. Tulis surat permohonan jawatan [jawatan] di [syarikat]. Pengalaman saya: [ringkasan]. Nada yakin, panjang satu muka surat." },
+  { type:"prompt", cat:"Kerja 5/5", title:"Rangka pembentangan",
+    prompt:"Saya perlu bentang tentang [topik] kepada [siapa] selama 10 minit. Cadangkan 6 slaid: tajuk setiap slaid dan 3 poin ringkas." },
+  { type:"prompt", cat:"Belajar 1/5", title:"Terang topik susah",
+    prompt:"Jadi cikgu yang sabar. Terangkan [topik] kepada pelajar [darjah atau tingkatan]. Guna contoh kehidupan harian di Malaysia. Maksimum 6 ayat." },
+  { type:"prompt", cat:"Belajar 2/5", title:"Kuiz latihan",
+    prompt:"Buat 5 soalan kuiz aneka pilihan tentang [topik] untuk [tahap]. Letak semua jawapan dan penerangan ringkas di hujung." },
+  { type:"prompt", cat:"Belajar 3/5", title:"Nota ulang kaji",
+    prompt:"Ringkaskan teks ini menjadi nota ulang kaji: [tampal teks]. Guna poin pendek, tebalkan istilah penting, dan tambah 3 soalan semakan." },
+  { type:"prompt", cat:"Belajar 4/5", title:"Jadual ulang kaji",
+    prompt:"Saya ada peperiksaan [subjek] pada [tarikh]. Saya boleh belajar [berapa jam] sehari. Buat jadual ulang kaji yang realistik, termasuk hari rehat." },
+  { type:"prompt", cat:"Belajar 5/5", title:"Semak karangan",
+    prompt:"Jadi guru Bahasa Melayu. Semak karangan saya: [tampal karangan]. Senaraikan 5 kesilapan utama dan cara membaikinya. Jangan tulis semula seluruh karangan." },
+  { type:"prompt", cat:"Bisnes kecil 1/5", title:"Kapsyen jualan",
+    prompt:"Jadi penulis iklan. Tulis 3 kapsyen Instagram untuk [produk]. Pelanggan sasaran: [siapa]. Nada mesra, ada ajakan membeli, setiap satu bawah 40 patah perkataan." },
+  { type:"prompt", cat:"Bisnes kecil 2/5", title:"Cari nama produk",
+    prompt:"Cadangkan 10 nama untuk [jenis produk atau kedai] saya. Mudah disebut, mudah diingat, sesuai untuk pelanggan Malaysia. Beri maksud ringkas setiap nama." },
+  { type:"prompt", cat:"Bisnes kecil 3/5", title:"Balas aduan pelanggan",
+    prompt:"Pelanggan saya mengadu: [tampal aduan]. Tulis balasan WhatsApp yang sopan, minta maaf, dan tawarkan [penyelesaian]. Maksimum 60 patah perkataan." },
+  { type:"prompt", cat:"Bisnes kecil 4/5", title:"Idea promosi",
+    prompt:"Saya jual [produk] di [tempat]. Beri 5 idea promosi berkos rendah untuk [musim atau perayaan]. Untuk setiap idea, terangkan cara buat dalam 2 ayat." },
+  { type:"prompt", cat:"Bisnes kecil 5/5", title:"Skrip video pendek",
+    prompt:"Tulis skrip video TikTok 30 saat untuk [produk]. Mula dengan ayat pembuka yang menarik dalam 3 saat pertama. Pecahkan ikut babak dan apa yang ditunjukkan." },
+  { type:"prompt", cat:"Harian 1/5", title:"Menu seminggu",
+    prompt:"Rancang menu makan malam 7 hari untuk [bilangan] orang. Guna bahan yang mudah didapati di Malaysia. Masa masak bawah 45 minit. Sertakan senarai barang dapur." },
+  { type:"prompt", cat:"Harian 2/5", title:"Urus belanja bulanan",
+    prompt:"Gaji bersih saya [jumlah]. Komitmen tetap: [senarai]. Bantu saya bahagikan bajet bulanan dalam bentuk jadual, dan cadangkan 3 cara berjimat." },
+  { type:"prompt", cat:"Harian 3/5", title:"Ucapan majlis",
+    prompt:"Tulis ucapan ringkas 2 minit untuk [majlis] bagi pihak [siapa]. Nada [mesra atau formal]. Mula dengan salam, akhiri dengan ucapan terima kasih." },
+  { type:"prompt", cat:"Harian 4/5", title:"Rancang percutian",
+    prompt:"Rancang percutian [bilangan] hari ke [tempat] untuk [siapa yang ikut]. Bajet [jimat atau sederhana]. Beri jadual harian, tempat makan tempatan, dan tip perjalanan." },
+  { type:"prompt", cat:"Harian 5/5", title:"Mesej yang susah ditulis",
+    prompt:"Bantu saya tulis mesej kepada [siapa] tentang [perkara]. Saya mahu jujur tetapi tidak menyakitkan hati. Beri 2 versi: satu ringkas, satu lebih panjang." },
+
+  /* ---------------- BAB 12 ---------------- */
+  { type:"chapter", ch:12, short:"Soalan lazim & glosari", title:"Soalan lazim dan glosari", lead:"Jawapan kepada soalan yang selalu ditanya, dan kamus istilah ringkas." },
+  { type:"faq", q:"Berapa harga Claude?", a:"Maklumat pelan dan harga kerap berubah, jadi buku ini tidak menyenaraikannya. Semak terus di claude.ai atau support.claude.com." },
+  { type:"faq", q:"Claude faham Bahasa Melayu?", a:"Ya. Tulis dalam Bahasa Melayu, Inggeris, atau campur. Jika jawapan keluar dalam bahasa lain, taip: \"Jawab dalam Bahasa Melayu.\"" },
+  { type:"faq", q:"Claude ini manusia ke?", a:"Bukan. Claude ialah program komputer (AI) yang dilatih untuk berbual dan membantu. Cara bercakapnya mesra, tetapi ia bukan orang." },
+  { type:"faq", q:"Boleh padam chat lama?", a:"Boleh. Chat lama boleh dipadam atau ditukar nama dari senarai chat. Cara tepat bergantung pada versi app anda." },
+  { type:"faq", q:"Kenapa jawapan berbeza setiap kali?", a:"Claude menulis jawapan baharu setiap kali, bukan menyalin dari simpanan. Jadi soalan yang sama boleh dapat ayat berbeza. Ini perkara biasa." },
+  { type:"faq", q:"Claude tahu berita hari ini?", a:"Pengetahuan asas Claude ada had tarikh. Sesetengah ciri boleh mencari di internet. Untuk berita penting, semak juga sumber berita yang dipercayai." },
+  { type:"faq", q:"Saya takut tersalah tekan.", a:"Jangan risau. Bertanya kepada Claude tidak merosakkan apa-apa. Paling teruk, buka chat baharu dan cuba lagi." },
+  { type:"faq", q:"Di mana dapat bantuan lanjut?", a:"Pusat bantuan rasmi: support.claude.com. Di situ ada panduan terkini tentang model, ciri dan tetapan privasi." },
+  { type:"glossary", terms:[
+    ["AI","Program komputer yang belajar daripada banyak bacaan untuk faham dan menulis bahasa."],
+    ["Claude","AI buatan Anthropic yang boleh diajak bersembang."],
+    ["Chat","Perbualan bertulis antara anda dan Claude."] ] },
+  { type:"glossary", terms:[
+    ["Prompt (arahan)","Mesej atau permintaan yang anda taip kepada Claude."],
+    ["Model","Versi \"otak\" Claude. Setiap model ada kelebihan sendiri."],
+    ["Effort","Berapa lama Claude berfikir sebelum menjawab."] ] },
+  { type:"glossary", terms:[
+    ["Lampir (upload)","Menghantar gambar atau fail kepada Claude."],
+    ["Projects","Ruang untuk kumpul chat, fail dan arahan bagi satu urusan."],
+    ["Artifacts","Hasil kerja siap yang Claude buat, seperti dokumen atau laman kecil."] ] },
+  { type:"glossary", terms:[
+    ["Research","Ciri untuk Claude mencari dan membaca banyak sumber, kemudian melapor."],
+    ["Memory","Ciri untuk Claude ingat perkara tentang anda antara chat."],
+    ["Halusinasi","Bila AI memberi jawapan yang salah dengan yakin."] ] },
+
+  /* ---------------- BAB 13 ---------------- */
+  { type:"chapter", ch:13, short:"Penutup & cabaran 7 hari", title:"Penutup dan 3 cabaran 7 hari", lead:"Anda sudah sampai ke hujung. Sekarang masa untuk berlatih." },
+  { type:"summary", title:"Apa yang anda sudah tahu", items:[
+    "Apa itu Claude dan cara bermula.",
+    "Formula arahan: S + T + K + F.",
+    "Lampir fail, baiki jawapan, kenal ciri tambahan.",
+    "Guna dengan selamat dan bijak." ] },
+  { type:"challenge", id:"c1", title:"Cabaran 1: Satu soalan sehari",
+    text:"Setiap hari, tanya Claude satu perkara dari hidup harian anda: menu, kerja, atau sesuatu yang anda ingin tahu." },
+  { type:"challenge", id:"c2", title:"Cabaran 2: Formula setiap hari",
+    text:"Setiap hari, ambil satu arahan pendek dan tulis semula dengan Siapa + Tugas + Konteks + Format. Bandingkan jawapannya." },
+  { type:"challenge", id:"c3", title:"Cabaran 3: Lampir dan baiki",
+    text:"Setiap hari, lampir satu gambar atau fail. Kemudian minta Claude baiki jawapannya sekurang-kurangnya 2 kali." },
+  { type:"closing", title:"Tahniah, anda bukan Zero lagi!",
+    text:"Mula dengan soalan kecil. Berlatih sedikit setiap hari. Tidak lama lagi, Claude jadi pembantu harian anda." }
+];
+
+/* =========================================================================
+   2) KOORDINAT PENANDA SCREENSHOT (peratus X, Y dari bucu kiri atas gambar)
+   -------------------------------------------------------------------------
+   Kunci = "id" slide. phone = untuk screenshot telefon.
+   desktop = untuk screenshot desktop (assets/screenshots/desktop/, nama fail
+   sama). Urutan = nombor penanda 1, 2, 3 dan legenda.
+   Tip: buka index.html?laras untuk seret penanda dan salin nilai baharu.
+   ========================================================================= */
+const MARKERS = {
+  "b3-chat":      { phone:[[8,6],[50,45],[50,90]],           desktop:[] },
+  "b3-sisi":      { phone:[[40,10],[35,28],[40,62]],         desktop:[] },
+  "b3-taip":      { phone:[[45,35],[9,78],[91,78]],          desktop:[] },
+  "b3-model":     { phone:[[50,25],[50,70],[50,88]],         desktop:[] },
+  "b4-taip":      { phone:[[45,35],[91,78]],                 desktop:[] },
+  "b4-jawab":     { phone:[[72,12],[40,45],[50,92]],         desktop:[] },
+  "b7-menu":      { phone:[[25,20],[25,38],[25,56],[25,88]], desktop:[] },
+  "b8-bawah":     { phone:[[40,38],[22,72],[50,92]],         desktop:[] },
+  "b9-model":     { phone:[[50,25],[50,70],[50,88]],         desktop:[] },
+  "b9-effort":    { phone:[[30,15],[30,32],[30,70]],         desktop:[] },
+  "b9-lebih":     { phone:[[50,45]],                         desktop:[] },
+  "b9-more":      { phone:[[30,28],[30,48],[30,75]],         desktop:[] },
+  "b9-projects":  { phone:[[50,40]],                         desktop:[] },
+  "b9-artifacts": { phone:[[50,40]],                         desktop:[] }
+};
+
+/* Laluan aset.
+   USE_DESKTOP_SHOTS: tukar kepada true selepas anda letak screenshot desktop
+   dalam assets/screenshots/desktop/ (nama fail sama). Di skrin lebar, gambar
+   desktop dipapar dalam bingkai pelayar. Fail desktop yang tiada akan guna
+   gambar telefon. Biarkan false jika folder itu kosong (elak ralat 404).
+   logo: kosongkan ("") jika tiada logo. */
+const USE_DESKTOP_SHOTS = false;
+const PATHS = { phone:"assets/screenshots/phone/", desktop:"assets/screenshots/desktop/", logo:"assets/logo.png" };
+const SUPPORT_URL = "https://support.claude.com";
+const PART_COLORS = { S:"#D97757", T:"#6A9BCC", K:"#788C5D", F:"#141413" };
+const partStyle = k => `--c:${PART_COLORS[k]};--ct:${k==="F"?"#fff":"#141413"}`;
+const PART_WORDS = { S:["Siapa","Claude jadi siapa?"], T:["Tugas","Apa perlu dibuat?"], K:["Konteks","Untuk siapa? Kenapa?"], F:["Format","Bentuk jawapan?"] };
+
+/* =========================================================================
+   3) ENJIN (tidak perlu disentuh untuk menukar teks)
+   ========================================================================= */
+(function(){
+"use strict";
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+const INLINE = window.__INLINE__ || {};
+const src = p => INLINE[p] || p;
+const ASSET = {};
+const N = SLIDES.length;
+const LARAS = /[?&]laras\b/.test(location.search);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("cuz:"+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("cuz:"+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* Kira nombor bab untuk setiap slide */
+let chNow = 0; const CHAPTERS = [];
+SLIDES.forEach((s,i)=>{ if(s.type==="chapter"){ chNow=s.ch; CHAPTERS.push({ch:s.ch, short:s.short, title:s.title, index:i}); } s._ch = chNow; s._i = i; });
+const TOC_INDEX = SLIDES.findIndex(s=>s.type==="toc");
+const chapterOf = i => CHAPTERS.slice().reverse().find(c=>c.index<=i);
+
+/* Pemformat teks */
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+const fills = t => esc(t).replace(/\[([^\]]+)\]/g,'<mark class="fill">[$1]</mark>');
+
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+  bulb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'
+};
+
+/* Ilustrasi abstrak (bukan logo, bukan antara muka Claude) */
+const ART_COVER = `<svg viewBox="0 0 400 380" role="img" aria-label="Ilustrasi buku terbuka">
+  <circle cx="200" cy="150" r="104" fill="none" stroke="#D97757" stroke-width="24"/>
+  <circle cx="330" cy="62" r="12" fill="#6A9BCC"/><circle cx="70" cy="92" r="8" fill="#788C5D"/>
+  <path d="M40 290 Q120 258 200 290 L200 366 Q120 334 40 366 Z" fill="#fff" stroke="#B0AEA5" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M360 290 Q280 258 200 290 L200 366 Q280 334 360 366 Z" fill="#fff" stroke="#B0AEA5" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#E8E6DC" stroke-width="6" stroke-linecap="round"><path d="M70 300 Q120 284 170 302"/><path d="M70 318 Q120 302 170 320"/><path d="M70 336 Q110 323 150 336"/><path d="M230 302 Q280 284 330 300"/><path d="M230 320 Q280 302 330 318"/><path d="M250 336 Q290 323 330 336"/></g>
+</svg>`;
+const ART_CLOSE = `<svg viewBox="0 0 400 380" role="img" aria-label="Ilustrasi tanda siap">
+  <circle cx="200" cy="180" r="130" fill="none" stroke="#D97757" stroke-width="24"/>
+  <path d="M140 184 L184 228 L266 140" fill="none" stroke="#788C5D" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="338" cy="58" r="12" fill="#6A9BCC"/><circle cx="62" cy="320" r="9" fill="#788C5D"/><circle cx="350" cy="318" r="6" fill="#B0AEA5"/>
+</svg>`;
+
+function credit(){
+  const logo = ASSET[PATHS.logo] ? `<img src="${src(PATHS.logo)}" alt="Logo MAMATKILAT">` : "";
+  return `<div class="credit">${logo}<span>Oleh MAMATKILAT</span></div>`;
+}
+function kicker(s, tag, tagCls=""){
+  const parts = [];
+  if(s._ch) parts.push(`<span>Bab ${s._ch}</span>`);
+  if(tag) parts.push(`<span class="tag ${tagCls}">${esc(tag)}</span>`);
+  return parts.length ? `<div class="kicker">${parts.join("")}</div>` : "";
+}
+const analogyHTML = a => a ? `<div class="analogy"><div class="lab">${ICON.bulb}<span>Analogi</span></div><p>${md(a)}</p></div>` : "";
+function itemsHTML(items, style){
+  const ic = style==="warn" ? ICON.bang : style==="info" ? ICON.arrow : ICON.check;
+  return `<ul class="items ${style}">${items.map(t=>`<li><span class="dot" aria-hidden="true">${ic}</span><span>${md(t)}</span></li>`).join("")}</ul>`;
+}
+const stepsHTML = st => `<ol class="steps">${st.map((t,k)=>`<li><span class="num" aria-hidden="true">${k+1}</span><span>${md(t)}</span></li>`).join("")}</ol>`;
+function promptHTML(text, partsArr){
+  let body, raw;
+  if(partsArr){
+    raw = partsArr.map(p=>p[1]).join(" ");
+    body = partsArr.map(p=>`<span class="seg" style="${partStyle(p[0])}"><sup aria-hidden="true">${p[0]}</sup>${esc(p[1])}</span>`).join(" ");
+  } else { raw = text; body = fills(text); }
+  return `<div class="promptbox"><p class="ptext">${body}</p><button class="copy" data-copy="${esc(raw)}">${ICON.copy}<span>SALIN</span></button></div>`;
+}
+
+/* Bingkai screenshot */
+function figureHTML(s, mode){
+  const d = PATHS.desktop + s.shot, p = PATHS.phone + s.shot;
+  const useDesk = mode==="d" && ASSET[d];
+  const path = useDesk ? d : p;
+  const variant = useDesk ? "desktop" : "phone";
+  const pts = ((MARKERS[s.id]||{})[variant]) || [];
+  const inner = ASSET[path]
+    ? `<img src="${src(path)}" alt="Screenshot app Claude: ${esc(s.title)}" draggable="false">`
+    : `<div class="ph"><span>Letak screenshot:<br><b>${esc(s.shot)}</b></span></div>`;
+  const mks = pts.map((pt,k)=>`<span class="mk" data-k="${k}" style="left:${pt[0]}%;top:${pt[1]}%">${k+1}</span>`).join("");
+  return `<figure class="shot" data-id="${esc(s.id)}" data-variant="${variant}" data-i="${s._i}"><div class="dev ${useDesk?"browser":"phone"}"><div class="scr">${inner}${mks}</div></div><figcaption class="sr">${esc(s.title)}</figcaption></figure>`;
+}
+const legendHTML = s => `<ol class="legend">${s.legend.map((t,k)=>`<li><span class="mk" aria-hidden="true">${k+1}</span><span>${md(t)}</span></li>`).join("")}</ol>`;
+const linkHTML = () => `<a class="lnk" href="${SUPPORT_URL}" target="_blank" rel="noopener">Semak senarai terkini: support.claude.com</a>`;
+
+/* Penjana HTML setiap jenis slide */
+function renderSlide(s, mode){
+  const T = s.title ? `<h2 class="s-title">${md(s.title)}</h2>` : "";
+  const B = s.text ? `<p class="s-body">${md(s.text)}</p>` : "";
+  const two = (cls, text, side) => `<section class="slide ${cls} has-side"><div class="s-text">${text}</div><div class="s-side">${side}</div></section>`;
+  switch(s.type){
+    case "cover": return `<section class="slide t-cover">
+        <div class="cv-art" aria-hidden="true">${ART_COVER}</div>
+        <div class="cv-text"><div class="kicker"><span>E-book interaktif</span></div>
+          <h1 class="cv-title">Claude<br>Untuk <em>Zero</em></h1>
+          <p class="cv-sub">${md(s.subtitle)}</p>
+          <button class="btn" data-go="next">Mula baca ${ICON.arrow.replace("<svg","<svg width='20' height='20'")}</button>
+          ${credit()}</div></section>`;
+    case "toc": return `<section class="slide t-toc"><div class="s-text"><div class="kicker"><span>Lompat ke bab</span></div>${T}</div>
+        <ol class="toc">${CHAPTERS.map(c=>`<li><button data-go="${c.index}"><span class="tn">${c.ch}</span><span>${esc(c.short)}</span></button></li>`).join("")}</ol></section>`;
+    case "chapter": return `<section class="slide t-chapter"><div class="deco" aria-hidden="true"><div class="ch-ring"></div></div>
+        <div class="ch-num"><span class="ch-lab">Bab</span><span class="ch-n">${String(s.ch).padStart(2,"0")}</span></div>
+        <div class="ch-text"><h2 class="s-title">${md(s.title)}</h2><p class="s-body">${md(s.lead)}</p><div class="ch-rule"></div></div></section>`;
+    case "explain": {
+      const tag = s.part ? PART_WORDS[s.part][0] : (s.note ? "Untuk nanti" : "");
+      const text = kicker(s, tag) + T + B + (s.note ? `<p class="note">${md(s.note)}</p>` : "");
+      return s.analogy ? two("t-explain", text, analogyHTML(s.analogy)) : `<section class="slide t-explain"><div class="s-text">${text}</div></section>`;
+    }
+    case "list": return two("t-list", kicker(s) + T + B, itemsHTML(s.items, s.style||"good"));
+    case "steps": return two("t-steps", kicker(s, "Langkah demi langkah") + T + B, `<div class="card-box">${stepsHTML(s.steps)}</div>`);
+    case "warn": {
+      const side = s.items ? `<div class="card-box warnbox">${itemsHTML(s.items,"warn")}</div>` : analogyHTML(s.analogy);
+      return two("t-warn", kicker(s, "Berhati-hati") + T + B, side);
+    }
+    case "summary": return two("t-summary", kicker(s, "Ringkasan") + `<h2 class="s-title">${md(s.title || "Ingat 3 perkara ini")}</h2>`.replace("3 perkara", s.items.length+" perkara"), `<div class="card-box">${itemsHTML(s.items,"good")}</div>`);
+    case "try": {
+      let side = "";
+      if(s.builder) side = builderHTML();
+      else if(s.prompt) side = promptHTML(s.prompt);
+      else if(s.steps) side = `<div class="card-box">${stepsHTML(s.steps)}</div>`;
+      return two("t-try", kicker(s, "Cuba sendiri", "try") + T + B, side);
+    }
+    case "prompt": return two("t-prompt", kicker(s, s.cat) + T + B, promptHTML(s.prompt, s.parts));
+    case "formula": return two("t-formula", kicker(s, "Formula") + T + B,
+        `<div class="formula">${Object.keys(PART_WORDS).map(k=>`<div class="tile" style="--c:${PART_COLORS[k]}"><div class="L">${k}</div><div class="w">${PART_WORDS[k][0]}</div><div class="q">${PART_WORDS[k][1]}</div></div>`).join("")}</div>`);
+    case "compare": return `<section class="slide t-compare"><div class="s-text">${kicker(s,"Sebelum & selepas")}${T}</div>
+        <div class="cmp"><div class="box bad"><div class="lab">${ICON.cross}<span>Arahan teruk</span></div><p>"${esc(s.bad)}"</p></div>
+        <div class="box good"><div class="lab">${ICON.check}<span>Arahan bagus</span></div><p>"${esc(s.good)}"</p></div></div>
+        ${s.why?`<p class="why"><b>Kenapa bagus?</b> ${md(s.why)}</p>`:""}</section>`;
+    case "shot": return `<section class="slide t-shot${mode==="d" && USE_DESKTOP_SHOTS && ASSET[PATHS.desktop+s.shot] ? " wide" : ""}"><div class="s-text">${kicker(s,"Kenal skrin")}${T}${B}</div>
+        ${figureHTML(s, mode)}${legendHTML(s)}${analogyHTML(s.analogy)}${s.link?linkHTML():""}</section>`;
+    case "faq": {
+      const k = SLIDES.filter(x=>x.type==="faq"); const n = k.indexOf(s)+1;
+      return `<section class="slide t-faq">${kicker(s, "Soalan lazim "+n+"/"+k.length)}
+        <div class="faq-q"><span class="qmark" aria-hidden="true">?</span><div class="s-text"><h2 class="s-title">${esc(s.q)}</h2><p class="s-body">${md(s.a)}</p></div></div></section>`;
+    }
+    case "glossary": {
+      const k = SLIDES.filter(x=>x.type==="glossary"); const n = k.indexOf(s)+1;
+      return two("t-gloss", kicker(s, "Glosari "+n+"/"+k.length) + `<h2 class="s-title">Istilah penting</h2>`,
+        `<dl class="gloss">${s.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${md(t[1])}</dd></div>`).join("")}</dl>`);
+    }
+    case "challenge": {
+      const st = store.get("ch-"+s.id, []);
+      const days = [1,2,3,4,5,6,7].map(d=>`<button class="day" data-ch="${s.id}" data-day="${d}" aria-pressed="${st.includes(d)}" aria-label="Hari ${d}"><small>Hari</small>${d}</button>`).join("");
+      return two("t-challenge", kicker(s, "Cabaran 7 hari", "try") + T + B,
+        `<div class="days">${days}</div><p class="daycount" data-count="${s.id}">${st.length}/7 hari siap. Ketik hari yang sudah dibuat.</p>`);
+    }
+    case "closing": return `<section class="slide t-closing">
+        <div class="cv-text"><div class="kicker"><span>Penutup</span></div><h2 class="cv-title" style="font-size:calc(var(--fs-xl) * .78)">${md(s.title)}</h2>
+          <p class="cv-sub">${md(s.text)}</p>
+          <div class="btn-row"><button class="btn" data-go="0">Kembali ke awal</button><button class="btn alt" data-go="${TOC_INDEX}">Kandungan</button></div>
+          ${credit()}</div>
+        <div class="cv-art" aria-hidden="true">${ART_CLOSE}</div></section>`;
+  }
+  return `<section class="slide"><p>Jenis slide tidak dikenali: ${esc(s.type)}</p></section>`;
+}
+
+function builderHTML(){
+  const v = store.get("builder", {});
+  const ph = { S:"Jadi cikgu Sains", T:"Terangkan gerhana", K:"Anak darjah 4", F:"5 ayat pendek" };
+  return `<div class="builder">${Object.keys(PART_WORDS).map(k=>`<label class="brow" style="${partStyle(k)}"><span class="bl" aria-hidden="true">${k}</span><input data-b="${k}" aria-label="${PART_WORDS[k][0]}" placeholder="${PART_WORDS[k][0]}? ${ph[k]}" value="${esc(v[k]||"")}" autocomplete="off"></label>`).join("")}
+    <p class="out" aria-live="polite"></p><button class="copy" data-copy-builder>${ICON.copy}<span>SALIN</span></button></div>`;
+}
+function updateBuilder(root){
+  const vals = {}; $$("input[data-b]", root).forEach(i=>vals[i.dataset.b]=i.value.trim());
+  store.set("builder", vals);
+  const txt = ["S","T","K","F"].map(k=>vals[k]).filter(Boolean).map(t=>/[.!?]$/.test(t)?t:t+".").join(" ");
+  const out = $(".out", root); if(!out) return;
+  out.textContent = txt || "Arahan anda akan muncul di sini.";
+  out.classList.toggle("empty", !txt);
+  out.dataset.text = txt;
+}
+
+/* ---------------- Layout ---------------- */
+const mq = matchMedia("(min-width: 768px)");
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let MODE = mq.matches ? "d" : "p";
+const app = $("#app");
+function applyMode(){ MODE = mq.matches ? "d" : "p"; app.classList.toggle("L-d", MODE==="d"); app.classList.toggle("L-p", MODE==="p"); }
+
+/* ---------------- Paparan & selak halaman ---------------- */
+let cur = 0, curPage = null;
+const card = $("#card");
+function makePage(i){
+  const el = document.createElement("div");
+  el.className = "page";
+  el.setAttribute("role","group");
+  el.setAttribute("aria-roledescription","halaman");
+  el.setAttribute("aria-label", `Halaman ${i+1} daripada ${N}`);
+  el.innerHTML = renderSlide(SLIDES[i], MODE);
+  el.querySelectorAll(".builder").forEach(updateBuilder);
+  return el;
+}
+function show(n, animate=true){
+  n = Math.max(0, Math.min(N-1, n|0));
+  const dir = n>cur ? 1 : n<cur ? -1 : 0;
+  $$(".page", card).forEach(p=>{ if(p!==curPage) p.remove(); });
+  if(curPage) curPage.getAnimations().forEach(a=>a.cancel());
+  const old = curPage, np = makePage(n);
+  cur = n; curPage = np;
+  updateChrome();
+  if(!old || !dir || !animate || reduced()){ card.replaceChildren(np); return; }
+  const opt = { duration: 620, easing: "cubic-bezier(.45,.05,.3,1)" };
+  if(dir>0){
+    card.insertBefore(np, old);
+    old.classList.add("turning");
+    const a = old.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(-90deg)"}], opt);
+    a.onfinish = a.oncancel = () => old.remove();
+  } else {
+    card.appendChild(np);
+    np.classList.add("turning");
+    const a = np.animate([{transform:"rotateY(-90deg)"},{transform:"rotateY(0deg)"}], opt);
+    a.onfinish = a.oncancel = () => { np.classList.remove("turning"); old.remove(); };
+  }
+}
+const next = () => cur<N-1 && show(cur+1);
+const prev = () => cur>0 && show(cur-1);
+function updateChrome(){
+  $("#pageno").textContent = `${cur+1} / ${N}`;
+  $(".tb-bar i").style.width = ((cur+1)/N*100)+"%";
+  const bar = $(".tb-bar"); bar.setAttribute("aria-valuemax", N); bar.setAttribute("aria-valuenow", cur+1);
+  const c = chapterOf(cur);
+  $("#chapLabel").textContent = c ? `Bab ${c.ch} · ${c.short}` : (cur===0 ? "Kulit depan" : "Pengenalan");
+  $("#bPrev").disabled = cur===0; $("#bNext").disabled = cur===N-1;
+  try{ history.replaceState(null, "", "#"+(cur+1) + (LARAS?"":"")); }catch(e){ location.hash = String(cur+1); }
+  $$("#drawerList button").forEach(b=>b.setAttribute("aria-current", String(+b.dataset.go === (c?c.index:-1))));
+  if(LARAS) larasPanel();
+}
+
+/* ---------------- Salin ---------------- */
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(text){
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly","");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;"; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length); const ok = document.execCommand("copy"); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+async function onCopy(btn){
+  let text = btn.dataset.copy;
+  if(btn.hasAttribute("data-copy-builder")){ const o=$(".out", btn.closest(".builder")); text = o && o.dataset.text; if(!text){ toast("Isi sekurang-kurangnya satu kotak dulu"); return; } }
+  const ok = await copyText(text);
+  const lbl = $("span", btn);
+  if(ok){ btn.classList.add("done"); lbl.textContent="DISALIN ✓"; toast("Disalin! Tampal dalam kotak taip Claude."); }
+  else { toast("Tak dapat salin. Tekan lama pada teks untuk salin."); }
+  setTimeout(()=>{ btn.classList.remove("done"); lbl.textContent="SALIN"; }, 2000);
+}
+
+/* ---------------- Zum screenshot ---------------- */
+function openZoom(i){
+  const s = SLIDES[i]; const z = $("#zoom");
+  z.innerHTML = `<button class="ib zclose" aria-label="Tutup">${ICON.cross.replace("<svg","<svg width='22' height='22'")}</button>${figureHTML(s, MODE)}${legendHTML(s)}`;
+  z.hidden = false; $(".zclose", z).focus();
+}
+function closeZoom(){ const z=$("#zoom"); z.hidden = true; z.innerHTML=""; }
+
+/* ---------------- Laci kandungan ---------------- */
+function buildDrawer(){
+  const items = [{go:0, n:"", t:"Kulit depan"},{go:TOC_INDEX, n:"", t:"Kandungan"}].concat(CHAPTERS.map(c=>({go:c.index, n:c.ch, t:c.short})));
+  $("#drawerList").innerHTML = items.map(x=>`<li><button data-go="${x.go}"><span class="tn">${x.n}</span><span>${esc(x.t)}</span></button></li>`).join("");
+}
+function openDrawer(){ $("#drawer").hidden=false; const b=$('#drawerList button[aria-current="true"]')||$("#drawerList button"); b.focus(); }
+function closeDrawer(){ $("#drawer").hidden=true; $("#bToc").focus(); }
+
+/* ---------------- Cetak / PDF ---------------- */
+function buildPrint(){
+  const pr = $("#print");
+  pr.innerHTML = SLIDES.map((s,i)=>`<div class="print-card"><div class="page">${renderSlide(s,"d")}</div></div>`).join("");
+  pr.querySelectorAll(".builder").forEach(updateBuilder);
+  return pr;
+}
+async function savePdf(){
+  const pr = buildPrint();
+  await Promise.all($$("img", pr).map(im => im.decode ? im.decode().catch(()=>{}) : null));
+  window.print();
+}
+window.addEventListener("beforeprint", ()=>{ if(!$("#print").children.length) buildPrint(); });
+window.addEventListener("afterprint", ()=>{ $("#print").innerHTML=""; });
+
+/* ---------------- Interaksi ---------------- */
+document.addEventListener("click", e=>{
+  const t = e.target;
+  const go = t.closest("[data-go]");
+  if(go){ const v=go.dataset.go; if(!$("#drawer").hidden) $("#drawer").hidden=true; v==="next"?next():v==="prev"?prev():show(+v); return; }
+  const cp = t.closest(".copy"); if(cp){ onCopy(cp); return; }
+  const day = t.closest(".day");
+  if(day){ const id=day.dataset.ch, d=+day.dataset.day; let st=store.get("ch-"+id,[]); st = st.includes(d)? st.filter(x=>x!==d) : st.concat(d); store.set("ch-"+id, st);
+    day.setAttribute("aria-pressed", String(st.includes(d))); const c=$(`[data-count="${id}"]`); if(c) c.textContent = `${st.length}/7 hari siap.${st.length===7?" Hebat!":" Ketik hari yang sudah dibuat."}`; return; }
+  if(t.closest("[data-close]")){ closeDrawer(); return; }
+  if(t.closest("#zoom")){ closeZoom(); return; }
+  const fig = t.closest("#card .shot");
+  if(fig && !LARAS){ openZoom(+fig.dataset.i); return; }
+  // Ketik tepi skrin untuk selak
+  if(t.closest("#stage") && !t.closest("button,a,input,textarea,label,.promptbox,.shot,.days,.builder")){
+    const r = $("#stage").getBoundingClientRect(); const x = (e.clientX - r.left) / r.width;
+    if(x < .22) prev(); else if(x > .78) next();
+  }
+});
+document.addEventListener("input", e=>{ if(e.target.matches("input[data-b]")) updateBuilder(e.target.closest(".builder")); });
+$("#bPrev").addEventListener("click", prev);
+$("#bNext").addEventListener("click", next);
+$("#bToc").addEventListener("click", openDrawer);
+$("#bPdf").addEventListener("click", savePdf);
+const fsBtn = $("#bFs");
+if(!document.fullscreenEnabled && !document.webkitFullscreenEnabled) fsBtn.hidden = true;
+fsBtn.addEventListener("click", ()=>{
+  const d=document, el=d.documentElement;
+  if(d.fullscreenElement || d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); }
+  else { (el.requestFullscreen||el.webkitRequestFullscreen).call(el); }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input,textarea")) return;
+  if(!$("#zoom").hidden){ if(e.key==="Escape") closeZoom(); return; }
+  if(!$("#drawer").hidden){ if(e.key==="Escape") closeDrawer(); return; }
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  switch(e.key){
+    case "ArrowRight": case "PageDown": case " ": e.preventDefault(); next(); break;
+    case "ArrowLeft": case "PageUp": e.preventDefault(); prev(); break;
+    case "Home": e.preventDefault(); show(0); break;
+    case "End": e.preventDefault(); show(N-1); break;
+    case "f": case "F": fsBtn.hidden || fsBtn.click(); break;
+  }
+});
+// Leret (swipe) pada telefon
+let tx=0, ty=0, tt=0, tOk=false;
+const stage = $("#stage");
+stage.addEventListener("touchstart", e=>{ const p=e.changedTouches[0]; tx=p.clientX; ty=p.clientY; tt=Date.now(); tOk = !e.target.closest("input,textarea") && !(LARAS && e.target.closest(".shot")); }, {passive:true});
+stage.addEventListener("touchend", e=>{
+  if(!tOk) return; const p=e.changedTouches[0]; const dx=p.clientX-tx, dy=p.clientY-ty;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.3 && Date.now()-tt<800){ dx<0 ? next() : prev(); }
+}, {passive:true});
+window.addEventListener("hashchange", ()=>{ const n=parseInt(location.hash.slice(1),10); if(n && n-1!==cur) show(n-1); });
+mq.addEventListener("change", ()=>{ applyMode(); show(cur, false); });
+
+/* ---------------- Mod laras penanda (?laras) ---------------- */
+function larasPanel(){
+  let p = $("#laras");
+  if(!p){ p=document.createElement("div"); p.id="laras"; document.body.appendChild(p); }
+  const s = SLIDES[cur];
+  const fig = $("#card .page:last-child .shot") || $("#card .shot");
+  const variant = fig ? fig.dataset.variant : "phone";
+  p.innerHTML = `<b>Mod laras penanda</b><div style="margin:6px 0">Slide ${cur+1}${s.id?` · id <code>${s.id}</code> · ${variant}`:" (tiada screenshot)"}. Seret penanda. Klik pada gambar untuk lihat koordinat.</div>
+    <div id="larasXY" style="margin-bottom:6px;color:#5C5B56">-</div>
+    <textarea readonly>${s.id ? esc(JSON.stringify({[s.id]:MARKERS[s.id]})) : ""}</textarea>
+    <div class="row"><button id="lCopyOne">Salin slide ini</button><button id="lCopyAll">Salin semua MARKERS</button></div>`;
+  $("#lCopyOne", p).onclick = ()=> s.id && copyText(`"${s.id}": ${JSON.stringify(MARKERS[s.id])},`).then(()=>toast("Disalin"));
+  $("#lCopyAll", p).onclick = ()=> copyText("const MARKERS = " + JSON.stringify(MARKERS, null, 2).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g,"[$1,$2]") + ";").then(()=>toast("Semua MARKERS disalin"));
+}
+function initLaras(){
+  document.body.classList.add("laras");
+  let drag=null;
+  const pct = (e, scr) => { const r=scr.getBoundingClientRect(); return [Math.round(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))*10)/10, Math.round(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))*10)/10]; };
+  document.addEventListener("pointerdown", e=>{
+    const mk = e.target.closest("#card .shot .mk");
+    const scr = e.target.closest("#card .shot .scr");
+    if(mk){ drag={mk, scr:mk.parentElement, fig:mk.closest(".shot")}; mk.setPointerCapture(e.pointerId); e.preventDefault(); }
+    else if(scr){ const xy=pct(e,scr); const el=$("#larasXY"); if(el) el.textContent=`Klik: [${xy[0]}, ${xy[1]}]`; }
+  });
+  document.addEventListener("pointermove", e=>{
+    if(!drag) return; const xy=pct(e, drag.scr);
+    drag.mk.style.left=xy[0]+"%"; drag.mk.style.top=xy[1]+"%";
+    const id=drag.fig.dataset.id, v=drag.fig.dataset.variant, k=+drag.mk.dataset.k;
+    MARKERS[id] = MARKERS[id] || {phone:[],desktop:[]}; MARKERS[id][v] = MARKERS[id][v] || []; MARKERS[id][v][k]=xy;
+    const el=$("#larasXY"); if(el) el.textContent=`Penanda ${k+1}: [${xy[0]}, ${xy[1]}]`;
+  });
+  document.addEventListener("pointerup", ()=>{ if(drag){ drag=null; larasPanel(); } });
+}
+
+/* ---------------- Mula ---------------- */
+function probe(path){
+  return new Promise(res=>{
+    const im = new Image(); let done=false;
+    const fin = ok => { if(!done){ done=true; ASSET[path]=ok; res(ok); } };
+    im.onload = ()=>fin(im.naturalWidth>0); im.onerror = ()=>fin(false);
+    setTimeout(()=>fin(false), 4000);
+    im.src = src(path);
+  });
+}
+async function init(){
+  applyMode();
+  buildDrawer();
+  const files = [...new Set(SLIDES.filter(s=>s.shot).map(s=>s.shot))];
+  await Promise.all([PATHS.logo ? probe(PATHS.logo) : null, ...files.map(f=>probe(PATHS.phone+f)), ...(USE_DESKTOP_SHOTS ? files.map(f=>probe(PATHS.desktop+f)) : [])]);
+  if(LARAS) initLaras();
+  const n = parseInt(location.hash.slice(1),10);
+  cur = (n>=1 && n<=N) ? n-1 : 0;
+  show(cur, false);
+  document.documentElement.dataset.ready = "1";
+}
+window.__ebook = { show, get cur(){return cur;}, N, SLIDES, MARKERS, ASSET };
+init();
+})();
+</script>
+</body>
+</html>
