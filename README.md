@@ -11,7 +11,7 @@ Satu fail HTML, tanpa framework, berfungsi offline. Oleh MAMATKILAT.
 | `OUTLINE.md` | Rangka slide (tajuk + ayat utama). |
 | `assets/screenshots/phone/` | Screenshot telefon (nama fail tetap, lihat bawah). |
 | `assets/screenshots/desktop/` | Kosong buat masa ini. Untuk screenshot desktop kemudian. |
-| `assets/logo.png` | Logo kredit (pilihan). |
+| `assets/logo.png` | Logo kredit (pilihan, belum ada). |
 | `assets/fonts/` | Lora dan Inter (lesen SIL Open Font License), supaya fon berfungsi offline. |
 | `dist/claude-untuk-zero.html` | Versi fail tunggal (imej dan fon dalam base64) untuk dikongsi. |
 | `tools/build-inline.cjs` | Bina semula versi fail tunggal. |
@@ -88,23 +88,18 @@ dan ralat console. Nota: selagi screenshot tiada, console akan menunjukkan 404 u
 
 ## Senarai [SEMAK]
 
-Perkara yang saya tidak dapat sahkan daripada screenshot (folder screenshot kosong semasa e-book dibina).
-Sila semak dan betulkan jika perlu:
+Screenshot telefon diambil dari Google Drive (folder "Ss ebook claude") dan penanda sudah
+diletak ikut gambar sebenar. Perkara yang masih belum dapat disahkan:
 
-1. **[SEMAK] Kedudukan semua penanda** dalam `MARKERS` ialah anggaran. Laras dengan `index.html?laras`.
-2. **[SEMAK] Legenda slide 03 (Skrin chat kosong):** "Butang menu" di atas kiri. Pastikan butang itu wujud di situ.
-3. **[SEMAK] Legenda slide 04 (Bar sisi):** "Mula chat baharu", "Pintasan ke halaman lain". Perkataan umum; tukar ikut apa yang nampak.
-4. **[SEMAK] Legenda slide 05 (Kotak taip):** kedudukan butang + dan butang hantar.
-5. **[SEMAK] Slide 08 (Bab 8):** "Kawasan butang kecil di bawah jawapan". Jika screenshot tidak menunjukkan butang itu, tukar legenda atau buang penanda 2.
-6. **[SEMAK] Slide 11:** saya andaikan menu More dibuka dari butang + (kerana 06 ada "More"). Teks: "Dalam menu butang +, ketik More."
-7. **[SEMAK] Slide 13 (More models), 09 (Projects), 10 (Artifacts):** hanya satu penanda umum ("Senarai ...").
-8. **[SEMAK] Slide 12 (Effort):** nama pilihan ditulis Low, Medium, High, Extra, Max seperti yang dinyatakan. Legenda guna "High hingga Max".
-9. **[SEMAK] Cara daftar (Bab 2):** "akaun Google atau emel", pautan/kod pengesahan emel. App iPhone mungkin ada pilihan lain.
-10. **[SEMAK] Umur minimum 18 tahun** (Bab 2). Semak syarat terkini di support.claude.com.
-11. **[SEMAK] Chat diselaraskan** antara telefon dan web (Bab 2, "Satu akaun, semua tempat").
-12. **[SEMAK] Jenis fail yang boleh dilampir** (Bab 7): gambar, PDF, fail Word atau teks.
-13. **[SEMAK] Memory boleh ditutup atau dipadam dalam tetapan** (Bab 9).
-14. **[SEMAK] Padam/tukar nama chat dari senarai chat** (Soalan lazim 4).
+1. **[SEMAK] Logo:** tiada logo dalam folder. Letak `assets/logo.png` dan isi `logo:"assets/logo.png"` dalam `PATHS`.
+2. **[SEMAK] Cara daftar (Bab 2):** "akaun Google atau emel", pautan/kod pengesahan emel. App iPhone mungkin ada pilihan lain.
+3. **[SEMAK] Umur minimum 18 tahun** (Bab 2). Semak syarat terkini di support.claude.com.
+4. **[SEMAK] Chat diselaraskan** antara telefon dan web (Bab 2, "Satu akaun, semua tempat").
+5. **[SEMAK] Jenis fail yang boleh dilampir** (Bab 7): gambar, PDF, fail Word atau teks.
+6. **[SEMAK] Memory boleh ditutup atau dipadam dalam tetapan** (Bab 9). Screenshot 11 menunjukkan suis Memory ("Can't be changed for this chat").
+7. **[SEMAK] Padam/tukar nama chat dari senarai chat** (Soalan lazim 4). Tidak nampak dalam screenshot.
+8. **[SEMAK] Legenda slide 08 (Bab 8):** ikon di bawah jawapan diterangkan sebagai "salin, suka, tak suka, cuba semula". Ikon kongsi dan main (play) tidak disebut.
+9. **Nota:** screenshot 07 dan 13 memaparkan teks pelan/kredit penggunaan (cth. "Requires usage credits"). Teks e-book tidak menyebutnya, tetapi ia kelihatan dalam gambar.
 
 Teks sengaja tidak menyebut nama model, harga, had mesej atau perbezaan pelan. Slide model merujuk
 "seperti dalam gambar" dan ada pautan ke support.claude.com.

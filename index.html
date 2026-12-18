@@ -459,8 +459,8 @@ const SLIDES = [
     text:"Inilah rumah Claude. Setiap kali buka chat baharu, anda nampak skrin ini.",
     legend:["Butang menu: buka bar sisi", "Ruang tengah: jawapan muncul di sini", "Kotak taip: tulis soalan di sini"] },
   { type:"shot", id:"b3-sisi", shot:"04-bar-sisi.png", title:"Bar sisi",
-    text:"Ketik butang menu untuk buka bar sisi. Semua chat lama anda tersimpan di sini.",
-    legend:["Mula chat baharu", "Pintasan ke halaman lain", "Senarai chat lama (tajuk dikaburkan)"] },
+    text:"Ketik butang menu di atas kiri untuk buka bar sisi. Semua chat lama tersimpan di sini.",
+    legend:["Pinned: chat yang disematkan (dikaburkan)", "Recents: senarai chat lama", "Butang chat baharu", "Tetapan"] },
   { type:"shot", id:"b3-taip", shot:"05-kotak-taip.png", title:"Kotak taip",
     text:"Di sini anda menulis arahan. Ia belum dihantar selagi anda tidak tekan butang hantar.",
     legend:["Kotak taip: tulis apa sahaja", "Butang +: lampir gambar atau fail", "Butang hantar: tekan bila siap"] },
@@ -590,14 +590,14 @@ const SLIDES = [
     text:"Dalam chat yang sama, Claude ingat apa yang anda tulis tadi. Jadi anda cuma perlu sebut apa yang perlu diubah.",
     analogy:"Macam tukang gunting rambut. Anda kata \"pendek sikit lagi bahagian tepi\", dia terus faham." },
   { type:"shot", id:"b8-bawah", shot:"08-jawapan-claude.png", title:"Di bawah jawapan",
-    text:"Selepas jawapan, anda boleh terus minta perubahan. Rupa butang mungkin berbeza ikut versi app.",
-    legend:["Jawapan Claude", "Kawasan butang kecil di bawah jawapan", "Kotak taip: minta perubahan di sini"] },
+    text:"Di bawah jawapan ada butang kecil. Ikon anak panah bulat bermaksud cuba semula.",
+    legend:["Jawapan Claude", "Butang kecil: salin, suka, tak suka, cuba semula", "Kotak taip: minta perubahan di sini"] },
   { type:"prompt", cat:"Baiki jawapan", title:"Minta pendekkan", text:"Jawapan terlalu panjang? Taip sahaja:",
     prompt:"Pendekkan jawapan tadi kepada 3 ayat sahaja. Guna bahasa yang lebih mudah." },
   { type:"prompt", cat:"Baiki jawapan", title:"Tukar nada", text:"Terlalu kaku atau terlalu santai? Minta nada lain:",
     prompt:"Tulis semula dengan nada lebih mesra dan santai, macam mesej WhatsApp kepada kawan." },
   { type:"explain", title:"Cuba lagi",
-    text:"Tak suka jawapan? Taip \"Cuba lagi, beri versi lain\". Setiap cubaan boleh beri jawapan berbeza.",
+    text:"Tak suka jawapan? Ketik ikon anak panah bulat, atau taip \"Cuba lagi, beri versi lain\". Setiap cubaan boleh berbeza.",
     analogy:"Macam minta tukang masak masak semula. Resipi sama, rasa mungkin lain sedikit." },
   { type:"compare", title:"Komen yang jelas", bad:"Tak best. Buat lagi.",
     good:"Bagus, tapi ayat kedua terlalu panjang dan nadanya terlalu formal. Ringkaskan dan buat lebih ceria.",
@@ -624,7 +624,7 @@ const SLIDES = [
   { type:"shot", id:"b9-effort", shot:"12-effort.png", title:"Effort",
     text:"**Effort** ialah berapa lama Claude berfikir sebelum menjawab. Lebih tinggi, lebih teliti, tapi lebih lambat.",
     analogy:"Macam masak: maggi siap 3 minit, rendang perlu berjam-jam.",
-    legend:["Low: laju, soalan mudah", "Medium: sederhana", "High hingga Max: kerja susah"] },
+    legend:["Low: laju, soalan mudah", "Medium: pilihan disyorkan", "High hingga Max: kerja susah"] },
   { type:"shot", id:"b9-lebih", shot:"13-lebih-model.png", title:"More models",
     text:"Di sini ada model lama dan pilihan lain. Pemula tidak perlu tukar. Pilihan asal sudah cukup bagus.",
     legend:["Senarai model lain, seperti dalam gambar"], link:true },
@@ -782,20 +782,20 @@ const SLIDES = [
    Tip: buka index.html?laras untuk seret penanda dan salin nilai baharu.
    ========================================================================= */
 const MARKERS = {
-  "b3-chat":      { phone:[[8,6],[50,45],[50,90]],           desktop:[] },
-  "b3-sisi":      { phone:[[40,10],[35,28],[40,62]],         desktop:[] },
-  "b3-taip":      { phone:[[45,35],[9,78],[91,78]],          desktop:[] },
-  "b3-model":     { phone:[[50,25],[50,70],[50,88]],         desktop:[] },
-  "b4-taip":      { phone:[[45,35],[91,78]],                 desktop:[] },
-  "b4-jawab":     { phone:[[72,12],[40,45],[50,92]],         desktop:[] },
-  "b7-menu":      { phone:[[25,20],[25,38],[25,56],[25,88]], desktop:[] },
-  "b8-bawah":     { phone:[[40,38],[22,72],[50,92]],         desktop:[] },
-  "b9-model":     { phone:[[50,25],[50,70],[50,88]],         desktop:[] },
-  "b9-effort":    { phone:[[30,15],[30,32],[30,70]],         desktop:[] },
-  "b9-lebih":     { phone:[[50,45]],                         desktop:[] },
-  "b9-more":      { phone:[[30,28],[30,48],[30,75]],         desktop:[] },
-  "b9-projects":  { phone:[[50,40]],                         desktop:[] },
-  "b9-artifacts": { phone:[[50,40]],                         desktop:[] }
+  "b3-chat":      { phone:[[9.5,13.2],[80,54],[60,87.4]],              desktop:[] },
+  "b3-sisi":      { phone:[[24,22.2],[26,44.4],[77.6,94.5],[11.8,94.5]], desktop:[] },
+  "b3-taip":      { phone:[[30,87.4],[8.2,94.8],[91.8,94.8]],          desktop:[] },
+  "b3-model":     { phone:[[82,31],[50,55.4],[50,62.5]],               desktop:[] },
+  "b4-taip":      { phone:[[30,87.4],[91.8,94.8]],                     desktop:[] },
+  "b4-jawab":     { phone:[[72,16],[93,22.5],[50,88.2]],               desktop:[] },
+  "b7-menu":      { phone:[[48,25.1],[58,31.9],[48,38.6],[45,53.7]],   desktop:[] },
+  "b8-bawah":     { phone:[[93,21.6],[48,25.5],[50,88.2]],             desktop:[] },
+  "b9-model":     { phone:[[82,31],[50,55.4],[50,62.5]],               desktop:[] },
+  "b9-effort":    { phone:[[30,18.6],[70,24],[40,34.8]],               desktop:[] },
+  "b9-lebih":     { phone:[[60,45]],                                   desktop:[] },
+  "b9-more":      { phone:[[45,48.8],[68,56],[60,70.6]],               desktop:[] },
+  "b9-projects":  { phone:[[55,31.3]],                                 desktop:[] },
+  "b9-artifacts": { phone:[[50,38]],                                   desktop:[] }
 };
 
 /* Laluan aset.
@@ -805,7 +805,7 @@ const MARKERS = {
    gambar telefon. Biarkan false jika folder itu kosong (elak ralat 404).
    logo: kosongkan ("") jika tiada logo. */
 const USE_DESKTOP_SHOTS = false;
-const PATHS = { phone:"assets/screenshots/phone/", desktop:"assets/screenshots/desktop/", logo:"assets/logo.png" };
+const PATHS = { phone:"assets/screenshots/phone/", desktop:"assets/screenshots/desktop/", logo:"" }; // logo: isi "assets/logo.png" bila logo sudah ada
 const SUPPORT_URL = "https://support.claude.com";
 const PART_COLORS = { S:"#D97757", T:"#6A9BCC", K:"#788C5D", F:"#141413" };
 const partStyle = k => `--c:${PART_COLORS[k]};--ct:${k==="F"?"#fff":"#141413"}`;
